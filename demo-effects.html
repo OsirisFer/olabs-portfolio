@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Effects Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --text: #f0ede8;
+      --sub: #888;
+      --gold: #f5a623;
+      --border: #1f1f1f;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ══════════════════════════════════
+       CUSTOM CURSOR
+    ══════════════════════════════════ */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .3s, height .3s, background .3s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 40px; height: 40px;
+      border: 1px solid rgba(245,166,35,.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .4s ease, height .4s ease, border-color .3s;
+    }
+    body.hovering #cursor       { width: 6px; height: 6px; }
+    body.hovering #cursor-ring  { width: 60px; height: 60px; border-color: var(--gold); }
+    body.clicking #cursor       { width: 20px; height: 20px; background: white; }
+
+    /* ══════════════════════════════════
+       CANVAS PARTICLES
+    ══════════════════════════════════ */
+    #particles {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+      opacity: .6;
+    }
+
+    /* ══════════════════════════════════
+       NAV
+    ══════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 60px; height: 64px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,8,8,.85);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+    }
+    .nav-logo { font-size: 15px; font-weight: 700; color: var(--text); }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-links a {
+      padding: 7px 14px; border-radius: 8px;
+      font-size: 13px; color: var(--sub);
+      text-decoration: none; transition: color .2s, background .2s;
+    }
+    .nav-links a:hover { color: var(--text); background: #141414; }
+
+    /* ══════════════════════════════════
+       SECTIONS
+    ══════════════════════════════════ */
+    section {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 100px 60px;
+      border-bottom: 1px solid var(--border);
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .section-tag {
+      font-size: 11px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 32px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-tag::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+
+    .demo-label {
+      font-size: 12px; color: var(--sub);
+      margin-bottom: 24px; letter-spacing: .06em; text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* ══════════════════════════════════
+       1. CHAR STAGGER ANIMATION
+    ══════════════════════════════════ */
+    .char-title {
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+    }
+    .char-title .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px) rotate(8deg);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .char-title .char.visible {
+      opacity: 1;
+      transform: translateY(0) rotate(0deg);
+    }
+    .char-title .char.space { width: .3em; }
+
+    /* ══════════════════════════════════
+       2. TEXT SCRAMBLE
+    ══════════════════════════════════ */
+    .scramble-wrap { margin-top: 40px; }
+    .scramble-text {
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -.03em;
+      color: var(--text);
+      font-family: monospace;
+    }
+    .scramble-text .scramble-char { color: var(--gold); }
+    .btn-scramble {
+      display: inline-block; margin-top: 24px;
+      padding: 10px 24px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; font-weight: 600;
+      color: var(--sub); cursor: none;
+      transition: color .2s, border-color .2s;
+    }
+    .btn-scramble:hover { color: var(--text); border-color: var(--sub); }
+
+    /* ══════════════════════════════════
+       3. SCROLL REVEALS
+    ══════════════════════════════════ */
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px; margin-top: 16px;
+    }
+    .reveal-card {
+      background: #0f0f0f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .6s ease, transform .6s ease, border-color .25s;
+    }
+    .reveal-card.visible { opacity: 1; transform: translateY(0); }
+    .reveal-card:hover { border-color: rgba(245,166,35,.4); }
+    .card-num { font-size: 2.5rem; font-weight: 800; color: var(--gold); margin-bottom: 12px; letter-spacing: -.03em; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .card-body  { font-size: 13px; color: var(--sub); line-height: 1.7; }
+
+    /* ══════════════════════════════════
+       4. MAGNETIC BUTTONS
+    ══════════════════════════════════ */
+    .magnet-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
+    .magnet-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 18px 40px;
+      border-radius: 100px;
+      font-size: 15px; font-weight: 700;
+      cursor: none;
+      transition: box-shadow .3s, transform .1s;
+      position: relative;
+      user-select: none;
+    }
+    .magnet-btn-dark {
+      background: var(--text); color: var(--bg);
+    }
+    .magnet-btn-dark:hover { box-shadow: 0 12px 40px rgba(240,237,232,.2); }
+    .magnet-btn-outline {
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .magnet-btn-outline:hover { border-color: var(--gold); box-shadow: 0 12px 40px rgba(245,166,35,.15); }
+    .magnet-btn-gold {
+      background: var(--gold); color: #080808;
+    }
+    .magnet-btn-gold:hover { box-shadow: 0 12px 40px rgba(245,166,35,.4); }
+    .magnet-hint { font-size: 12px; color: var(--sub); margin-top: 20px; }
+
+    /* ══════════════════════════════════
+       5. PARALLAX
+    ══════════════════════════════════ */
+    .parallax-scene {
+      position: relative;
+      height: 400px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+    .parallax-layer {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .pl-1 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(245,166,35,.2), transparent); }
+    .pl-2 { width: 180px; height: 180px; background: radial-gradient(circle, rgba(249,115,22,.25), transparent); }
+    .pl-3 { width: 80px; height: 80px; background: var(--gold); opacity: .7; }
+    .parallax-text {
+      font-size: 1.8rem; font-weight: 800;
+      letter-spacing: -.02em; z-index: 1;
+      text-align: center;
+    }
+    .parallax-text span { color: var(--gold); }
+
+    /* ══════════════════════════════════
+       6. COUNTER
+    ══════════════════════════════════ */
+    .counter-row { display: flex; gap: 64px; flex-wrap: wrap; margin-top: 16px; }
+    .counter-item {}
+    .counter-num {
+      font-size: 5rem; font-weight: 800;
+      letter-spacing: -.04em; color: var(--text);
+      line-height: 1;
+    }
+    .counter-num .suffix { color: var(--gold); }
+    .counter-label { font-size: 14px; color: var(--sub); margin-top: 8px; font-weight: 500; }
+
+    /* ══════════════════════════════════
+       7. MARQUEE
+    ══════════════════════════════════ */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-top: 16px;
+    }
+    .marquee-track {
+      display: flex; gap: 48px;
+      animation: marquee 18s linear infinite;
+      width: max-content;
+    }
+    .marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+    .marquee-item {
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--sub); white-space: nowrap;
+      display: flex; align-items: center; gap: 48px;
+    }
+    .marquee-item span { color: var(--gold); font-size: 1.3rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ══════════════════════════════════
+       8. GRADIENT MOUSE TRAIL
+    ══════════════════════════════════ */
+    .glow-box {
+      position: relative;
+      height: 300px;
+      background: #0c0c0c;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .glow-follow {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,166,35,.25), transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: left .08s ease, top .08s ease;
+    }
+    .glow-box-text {
+      font-size: 1.4rem; font-weight: 700;
+      color: var(--sub); z-index: 1;
+      pointer-events: none; text-align: center;
+    }
+
+    /* ══════════════════════════════════
+       EFFECTS LIST
+    ══════════════════════════════════ */
+    .effects-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .effect-item {
+      background: #0f0f0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex; gap: 14px; align-items: flex-start;
+      opacity: 0; transform: translateX(-20px);
+      transition: opacity .4s ease, transform .4s ease, border-color .2s;
+    }
+    .effect-item.visible { opacity: 1; transform: translateX(0); }
+    .effect-item:hover { border-color: rgba(245,166,35,.3); }
+    .effect-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 5px; }
+    .effect-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .effect-desc { font-size: 12px; color: var(--sub); line-height: 1.5; }
+
+    footer {
+      text-align: center; padding: 40px;
+      color: var(--sub); font-size: 13px;
+      position: relative; z-index: 1;
+    }
+    .footer-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 16px;
+      padding: 10px 24px; border-radius: 8px;
+      border: 1px solid #1f1f1f; color: var(--sub);
+      text-decoration: none; font-size: 13px; font-weight: 600;
+      transition: color .2s, border-color .2s;
+    }
+    .footer-link:hover { color: var(--text); border-color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Particles -->
+<canvas id="particles"></canvas>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">Effects<span>.</span>Demo</div>
+  <div class="nav-links">
+    <a href="#s1">Chars</a>
+    <a href="#s2">Scramble</a>
+    <a href="#s3">Reveal</a>
+    <a href="#s4">Magnetic</a>
+    <a href="#s5">Parallax</a>
+    <a href="#s6">Counter</a>
+    <a href="#s7">Marquee</a>
+    <a href="#s8">Glow</a>
+    <a href="#s9">Lista</a>
+  </div>
+</nav>
+
+<!-- ══ 1. CHAR STAGGER ══ -->
+<section id="s1">
+  <div class="section-tag">Efecto 01</div>
+  <div class="demo-label">Texto letra por letra con stagger</div>
+  <h1 class="char-title" data-split>
+    Cada letra entra sola con delay
+  </h1>
+</section>
+
+<!-- ══ 2. TEXT SCRAMBLE ══ -->
+<section id="s2">
+  <div class="section-tag">Efecto 02</div>
+  <div class="demo-label">Text Scramble — caracteres aleatorios que se resuelven</div>
+  <div class="scramble-wrap">
+    <div class="scramble-text" id="scramble-el">Osiris Fernández</div>
+    <div class="btn-scramble" id="scramble-btn">▶ Volver a correr</div>
+  </div>
+</section>
+
+<!-- ══ 3. SCROLL REVEAL ══ -->
+<section id="s3">
+  <div class="section-tag">Efecto 03</div>
+  <div class="demo-label">Scroll reveal con stagger — aparecen al hacer scroll</div>
+  <div class="reveal-grid">
+    <div class="reveal-card" style="transition-delay: 0ms">
+      <div class="card-num">01</div>
+      <div class="card-title">Fade + Slide Up</div>
+      <div class="card-body">Los elementos aparecen desde abajo con un delay escalonado al entrar en el viewport.</div>
+    </div>
+    <div class="reveal-card" style="transition-delay: 120ms">
+      <div class="card-num">02</div>
+      <div class="card-title">Stagger</div>
+      <div class="card-body">Cada card tiene un delay diferente, creando una sensación de cascada fluida.</div>
+    </div>
+    <div class="reveal-card" style="transition-delay: 240ms">
+      <div class="card-num">03</div>
+      <div class="card-title">IntersectionObserver</div>
+      <div class="card-body">Se activa una sola vez al primer contacto. Sin librerías externas, puro JS nativo.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4. MAGNETIC BUTTONS ══ -->
+<section id="s4">
+  <div class="section-tag">Efecto 04</div>
+  <div class="demo-label">Magnetic buttons — los botones se atraen al cursor</div>
+  <div class="magnet-row">
+    <div class="magnet-btn magnet-btn-dark" data-magnet>Hablemos</div>
+    <div class="magnet-btn magnet-btn-outline" data-magnet>Ver GitHub ↗</div>
+    <div class="magnet-btn magnet-btn-gold" data-magnet>Contacto →</div>
+  </div>
+  <p class="magnet-hint">Pasá el mouse despacio sobre los botones</p>
+</section>
+
+<!-- ══ 5. PARALLAX ══ -->
+<section id="s5">
+  <div class="section-tag">Efecto 05</div>
+  <div class="demo-label">Parallax — las capas se mueven a distintas velocidades con el mouse</div>
+  <div class="parallax-scene" id="parallax-scene">
+    <div class="parallax-layer pl-1" data-speed=".02"></div>
+    <div class="parallax-layer pl-2" data-speed=".05"></div>
+    <div class="parallax-layer pl-3" data-speed=".1"></div>
+    <div class="parallax-text">Mové el<br/><span>mouse aquí</span></div>
+  </div>
+</section>
+
+<!-- ══ 6. COUNTER ══ -->
+<section id="s6">
+  <div class="section-tag">Efecto 06</div>
+  <div class="demo-label">Animated counter — los números cuentan al hacer scroll</div>
+  <div class="counter-row">
+    <div class="counter-item">
+      <div class="counter-num" data-target="5" data-suffix="+">0</div>
+      <div class="counter-label">Años de experiencia</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="13" data-suffix="+">0</div>
+      <div class="counter-label">Proyectos en GitHub</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="100" data-suffix="%">0</div>
+      <div class="counter-label">Código commiteado</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="3" data-suffix="">0</div>
+      <div class="counter-label">Lenguajes principales</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 7. MARQUEE ══ -->
+<section id="s7">
+  <div class="section-tag">Efecto 07</div>
+  <div class="demo-label">Marquee infinito — se pausa al hover</div>
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">JavaScript <span>✦</span> TypeScript <span>✦</span> React <span>✦</span> Node.js <span>✦</span> Python <span>✦</span> HTML <span>✦</span> CSS <span>✦</span> Git <span>✦</span> Vercel <span>✦</span></div>
+      <div class="marquee-item">JavaScript <span>✦</span> TypeScript <span>✦</span> React <span>✦</span> Node.js <span>✦</span> Python <span>✦</span> HTML <span>✦</span> CSS <span>✦</span> Git <span>✦</span> Vercel <span>✦</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 8. GLOW FOLLOW ══ -->
+<section id="s8">
+  <div class="section-tag">Efecto 08</div>
+  <div class="demo-label">Gradient que sigue el mouse dentro de un contenedor</div>
+  <div class="glow-box" id="glow-box">
+    <div class="glow-follow" id="glow-follow"></div>
+    <div class="glow-box-text">Mové el mouse<br/>acá adentro</div>
+  </div>
+</section>
+
+<!-- ══ 9. EFFECTS LIST ══ -->
+<section id="s9" style="min-height: auto; padding-bottom: 80px;">
+  <div class="section-tag">Otros efectos</div>
+  <div class="demo-label">Más efectos que se pueden implementar</div>
+  <div class="effects-grid">
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Page Transition</div><div class="effect-desc">Animación entre páginas — overlay que entra y sale al navegar.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">3D Tilt Card</div><div class="effect-desc">Las cards se inclinan en 3D siguiendo el mouse con perspectiva CSS.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Smooth Scroll (Lenis)</div><div class="effect-desc">Scroll inercial suave que reemplaza el scroll nativo del browser.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Morphing SVG</div><div class="effect-desc">Formas SVG que se transforman fluidamente de una a otra.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Split Screen Hover</div><div class="effect-desc">Al hacer hover en una mitad, las dos mitades se separan revelando contenido.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Image Distortion</div><div class="effect-desc">Las imágenes se distorsionan con WebGL al pasar el mouse (shader GLSL).</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Typing Effect</div><div class="effect-desc">Texto que se escribe solo como si fuera una terminal.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Infinite Scroll Gallery</div><div class="effect-desc">Galería que se repite infinito al scrollear hacia abajo.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Noise Texture Overlay</div><div class="effect-desc">Textura de grano animada sobre fondos para dar profundidad y carácter.</div></div>
+    </div>
+    <div class="effect-item">
+      <div class="effect-dot"></div>
+      <div><div class="effect-name">Clip-path Reveal</div><div class="effect-desc">Imágenes y secciones que se revelan con clip-path animado en scroll.</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Demo de efectos — Osiris Fernández Portfolio<br/>
+  <a href="effects/index.html" class="footer-link">Ver efectos con librerías →</a>
+</footer>
+
+<script>
+/* ══════════════════════════════════
+   CURSOR
+══════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+// Ring follows with lag
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, [data-magnet], .btn-scramble, .nav-links a').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+document.addEventListener('mouseup',   () => document.body.classList.remove('clicking'));
+
+
+/* ══════════════════════════════════
+   PARTICLES
+══════════════════════════════════ */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W, H, particles;
+
+function initCanvas() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', initCanvas);
+initCanvas();
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x  = Math.random() * W;
+    this.y  = Math.random() * H;
+    this.vx = (Math.random() - .5) * .4;
+    this.vy = (Math.random() - .5) * .4;
+    this.r  = Math.random() * 1.5 + .3;
+    this.a  = Math.random() * .5 + .1;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(245,166,35,${this.a})`;
+    ctx.fill();
+  }
+}
+
+particles = Array.from({ length: 80 }, () => new Particle());
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  // Draw lines between close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(245,166,35,${.15 * (1 - dist/120)})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+
+/* ══════════════════════════════════
+   CHAR STAGGER
+══════════════════════════════════ */
+document.querySelectorAll('[data-split]').forEach(el => {
+  const words = el.textContent.trim().split(' ');
+  el.innerHTML = '';
+  words.forEach((word, wi) => {
+    if (wi > 0) {
+      const sp = document.createElement('span');
+      sp.className = 'char space'; el.appendChild(sp);
+    }
+    word.split('').forEach((ch, ci) => {
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = ch;
+      span.style.transitionDelay = (wi * 6 + ci) * 35 + 'ms';
+      el.appendChild(span);
+    });
+  });
+
+  const obs = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      el.querySelectorAll('.char').forEach(c => c.classList.add('visible'));
+      obs.disconnect();
+    }
+  }, { threshold: .2 });
+  obs.observe(el);
+});
+
+
+/* ══════════════════════════════════
+   TEXT SCRAMBLE
+══════════════════════════════════ */
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&';
+
+function scramble(el, text) {
+  let frame = 0;
+  const totalFrames = text.length * 4;
+  const id = setInterval(() => {
+    el.innerHTML = text.split('').map((ch, i) => {
+      if (ch === ' ') return ' ';
+      if (frame >= i * 4) return `<span>${ch}</span>`;
+      return `<span class="scramble-char">${CHARS[Math.floor(Math.random()*CHARS.length)]}</span>`;
+    }).join('');
+    if (frame >= totalFrames) clearInterval(id);
+    frame++;
+  }, 30);
+}
+
+const scrambleEl  = document.getElementById('scramble-el');
+const scrambleBtn = document.getElementById('scramble-btn');
+const TARGET = 'Osiris Fernández';
+
+// Auto-run on scroll into view
+const scrambleObs = new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) { scramble(scrambleEl, TARGET); scrambleObs.disconnect(); }
+}, { threshold: .5 });
+scrambleObs.observe(scrambleEl);
+
+scrambleBtn.addEventListener('click', () => scramble(scrambleEl, TARGET));
+
+
+/* ══════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════ */
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: .15 });
+
+document.querySelectorAll('.reveal-card, .effect-item').forEach(el => revealObs.observe(el));
+
+
+/* ══════════════════════════════════
+   MAGNETIC BUTTONS
+══════════════════════════════════ */
+document.querySelectorAll('[data-magnet]').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top  + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    btn.style.transform = `translate(${dx * .35}px, ${dy * .35}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+    btn.style.transition = 'transform .5s cubic-bezier(.23,1,.32,1)';
+    setTimeout(() => btn.style.transition = '', 500);
+  });
+});
+
+
+/* ══════════════════════════════════
+   PARALLAX (mouse inside scene)
+══════════════════════════════════ */
+const scene = document.getElementById('parallax-scene');
+scene.addEventListener('mousemove', e => {
+  const rect = scene.getBoundingClientRect();
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+  const dx = e.clientX - rect.left - cx;
+  const dy = e.clientY - rect.top  - cy;
+  scene.querySelectorAll('.parallax-layer').forEach(layer => {
+    const speed = parseFloat(layer.dataset.speed);
+    layer.style.transform = `translate(${dx * speed}px, ${dy * speed}px)`;
+  });
+});
+scene.addEventListener('mouseleave', () => {
+  scene.querySelectorAll('.parallax-layer').forEach(l => {
+    l.style.transition = 'transform .6s ease';
+    l.style.transform = '';
+    setTimeout(() => l.style.transition = '', 600);
+  });
+});
+
+
+/* ══════════════════════════════════
+   COUNTER
+══════════════════════════════════ */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const dur = 1800;
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = Math.floor(ease * target);
+    el.innerHTML = val + `<span class="suffix">${suffix}</span>`;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target);
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .5 });
+document.querySelectorAll('.counter-num').forEach(el => counterObs.observe(el));
+
+
+/* ══════════════════════════════════
+   GLOW FOLLOW
+══════════════════════════════════ */
+const glowBox    = document.getElementById('glow-box');
+const glowFollow = document.getElementById('glow-follow');
+glowBox.addEventListener('mousemove', e => {
+  const rect = glowBox.getBoundingClientRect();
+  glowFollow.style.left = (e.clientX - rect.left) + 'px';
+  glowFollow.style.top  = (e.clientY - rect.top) + 'px';
+});
+</script>
+</body>
+</html>

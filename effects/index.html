@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Effects Lab — Osiris</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Libraries (CDN, 0 bytes local) -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #09090f;
+      --sidebar: #0e0e18;
+      --panel:   #111120;
+      --card:    #16162a;
+      --border:  #1e1e35;
+      --text:    #e2e8f0;
+      --sub:     #94a3b8;
+      --muted:   #475569;
+      --accent:  #6366f1;
+      --accent2: #818cf8;
+      --green:   #4ade80;
+      --gold:    #f59e0b;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      height: 52px; flex-shrink: 0;
+      display: flex; align-items: center; gap: 16px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--sidebar);
+    }
+    .topbar-logo { font-size: 13px; font-weight: 700; }
+    .topbar-logo span { color: var(--accent2); }
+    .topbar-sep  { color: var(--border); }
+    .topbar-desc { font-size: 12px; color: var(--muted); }
+    .topbar-back {
+      margin-left: auto; font-size: 12px; color: var(--sub);
+      text-decoration: none; transition: color .15s;
+    }
+    .topbar-back:hover { color: var(--text); }
+
+    /* ── LAYOUT ── */
+    .layout { display: flex; flex: 1; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px; flex-shrink: 0;
+      background: var(--sidebar); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      overflow-y: auto; padding: 16px 12px; gap: 4px;
+    }
+    .sidebar-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted); padding: 8px 12px 4px;
+    }
+    .effect-btn {
+      display: flex; flex-direction: column;
+      padding: 10px 12px; border-radius: 8px;
+      cursor: pointer; border: none; background: transparent;
+      text-align: left; transition: background .15s; font-family: inherit;
+    }
+    .effect-btn:hover  { background: var(--panel); }
+    .effect-btn.active { background: rgba(99,102,241,.12); }
+    .effect-btn-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .effect-btn.active .effect-btn-name { color: var(--accent2); }
+    .effect-btn-lib { font-size: 10px; color: var(--muted); }
+    .lib-badge {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      font-size: 10px; font-weight: 600;
+      background: rgba(74,222,128,.1); color: var(--green);
+    }
+
+    /* ── STAGE ── */
+    .stage { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .stage-header {
+      padding: 18px 28px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 16px; flex-shrink: 0;
+    }
+    .stage-title { font-size: 15px; font-weight: 700; }
+    .stage-desc  { font-size: 13px; color: var(--sub); }
+    .stage-badges { display: flex; gap: 8px; margin-left: auto; }
+    .badge {
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 6px; border: 1px solid;
+    }
+    .badge-lib  { color: var(--accent2); border-color: rgba(99,102,241,.3); background: rgba(99,102,241,.08); }
+    .badge-free { color: var(--green);   border-color: rgba(74,222,128,.3); background: rgba(74,222,128,.08); }
+
+    /* ── PANELS ── */
+    .stage-content { flex: 1; overflow: hidden; position: relative; }
+    .panel {
+      position: absolute; inset: 0;
+      display: none; align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+    .panel.active { display: flex; }
+
+    /* ════════════════════════
+       1. LENIS
+    ════════════════════════ */
+    #panel-lenis { align-items: stretch; }
+    /* wrapper has overflow:hidden, content scrolls inside */
+    .lenis-wrapper {
+      flex: 1; min-height: 0; overflow: hidden; position: relative;
+    }
+    .lenis-content { will-change: transform; }
+    .lenis-section {
+      height: 240px; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .lenis-section:nth-child(odd) { background: var(--panel); }
+    .lenis-num   { font-size: 5rem; font-weight: 800; letter-spacing: -.04em; opacity: .1; }
+    .lenis-label { font-size: 14px; color: var(--sub); }
+    .lenis-footer {
+      flex-shrink: 0; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .lenis-toggle { display: flex; gap: 6px; }
+    .scroll-arrow { display: inline-block; animation: bounce 1.5s ease-in-out infinite; }
+    @keyframes bounce { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(5px); } }
+
+    /* ════════════════════════
+       2. TILT
+    ════════════════════════ */
+    .tilt-grid { display: grid; grid-template-columns: repeat(3,170px); gap: 16px; }
+    .tilt-card {
+      height: 190px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: var(--card);
+      transform-style: preserve-3d; cursor: default;
+    }
+    .tilt-inner {
+      transform: translateZ(20px);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      pointer-events: none;
+    }
+    .t-icon { font-size: 30px; }
+    .t-name { font-size: 14px; font-weight: 700; }
+    .t-sub  { font-size: 11px; color: var(--sub); }
+    /* override glare border-radius */
+    .tilt-card .vanilla-tilt-glare-wrapper { border-radius: 14px !important; }
+    .tilt-hint { margin-top: 20px; font-size: 12px; color: var(--muted); }
+
+    /* ════════════════════════
+       3. PAGE TRANSITION
+    ════════════════════════ */
+    .transition-demo {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 24px; text-align: center; width: 100%; max-width: 560px;
+    }
+    .fake-page {
+      width: 100%; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 40px; position: relative; overflow: hidden;
+    }
+    .page-overlay {
+      position: absolute; inset: 0;
+      background: var(--accent);
+      transform: translateX(-101%);
+    }
+    .page-num   { font-size: 5rem; font-weight: 800; opacity: .06; position: absolute; right: 20px; bottom: 10px; letter-spacing: -.04em; }
+    .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+    .page-sub   { font-size: 14px; color: var(--sub); }
+    .btn-run {
+      padding: 12px 28px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      font-size: 14px; font-weight: 600; border: none;
+      cursor: pointer; font-family: inherit; transition: background .15s;
+    }
+    .btn-run:hover { background: var(--accent2); }
+    .trans-hint { font-size: 12px; color: var(--muted); }
+
+    /* ════════════════════════
+       4. CLIP-PATH
+    ════════════════════════ */
+    #panel-clip { align-items: stretch; }
+    .clip-wrapper {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: 40px 40px 80px;
+      display: flex; flex-direction: column; gap: 32px;
+    }
+    .clip-item {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 36px;
+      display: flex; align-items: center; gap: 24px;
+      flex-shrink: 0; min-height: 360px;
+      /* clip-path controlled entirely by JS — no CSS transition */
+    }
+    .clip-icon  { font-size: 44px; flex-shrink: 0; }
+    .clip-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .clip-desc  { font-size: 13px; color: var(--sub); line-height: 1.7; }
+    .clip-footer {
+      flex-shrink: 0; padding: 12px; text-align: center;
+      font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ════════════════════════
+       5. NOISE
+    ════════════════════════ */
+    .noise-demo { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 600px; }
+    .noise-box {
+      border-radius: 16px; height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; border: 1px solid var(--border);
+    }
+    .noise-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1a1a3e, #0e0e2a, #1e1040);
+    }
+    #noise-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      mix-blend-mode: overlay; transition: opacity .3s;
+    }
+    .noise-text { position: relative; z-index: 1; text-align: center; pointer-events: none; }
+    .noise-text h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+    .noise-text p  { font-size: 13px; color: rgba(255,255,255,.5); }
+    .noise-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .noise-label { font-size: 13px; color: var(--sub); font-weight: 500; }
+    .toggle-row { display: flex; gap: 6px; }
+    .toggle-btn {
+      padding: 7px 16px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--sub); cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; }
+    input[type=range] {
+      -webkit-appearance: none; width: 140px; height: 4px;
+      background: var(--border); border-radius: 4px; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--accent); cursor: pointer;
+    }
+    .slider-val { font-size: 12px; color: var(--muted); width: 32px; }
+
+    /* ════════════════════════
+       6. SPLIT SCREEN HOVER
+    ════════════════════════ */
+    #panel-split { background: #000; padding: 0; }
+    .split-scene {
+      position: absolute; inset: 0;
+      display: flex; overflow: hidden;
+    }
+    .split-half {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      transition: transform .6s cubic-bezier(.16,1,.3,1);
+      position: relative; cursor: default;
+    }
+    .split-half:first-child { background: #0e0e1a; transform-origin: left center; }
+    .split-half:last-child  { background: #1a0e2a; transform-origin: right center; }
+    .split-scene.hovered .split-half:first-child { transform: translateX(-6%); }
+    .split-scene.hovered .split-half:last-child  { transform: translateX(6%); }
+    .split-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8rem; opacity: .06; font-weight: 900;
+      letter-spacing: -.06em;
+    }
+    .split-content { position: relative; z-index: 1; text-align: center; }
+    .split-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent2); margin-bottom: 12px; }
+    .split-title { font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
+    .split-sub   { font-size: 13px; color: var(--sub); margin-top: 8px; }
+    .split-divider {
+      position: absolute; top: 0; left: 50%; bottom: 0;
+      width: 1px; background: var(--border); z-index: 10;
+      transition: opacity .4s;
+    }
+    .split-scene:hover .split-divider { opacity: 0; }
+    .split-hint {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      font-size: 12px; color: var(--muted); white-space: nowrap; z-index: 20;
+    }
+
+    /* ════════════════════════
+       7. TYPING EFFECT
+    ════════════════════════ */
+    .typing-demo {
+      text-align: center; padding: 40px;
+      display: flex; flex-direction: column; align-items: center; gap: 40px;
+    }
+    .typing-display {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800; letter-spacing: -.03em;
+      min-height: 1.2em;
+    }
+    .typing-cursor {
+      display: inline-block; width: 3px; height: 1em;
+      background: var(--accent2); margin-left: 4px;
+      vertical-align: middle;
+      animation: blink .7s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+    .typing-prefix { color: var(--sub); }
+
+    .terminal-box {
+      background: #0a0a12; border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px 28px; width: 100%; max-width: 500px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 14px; text-align: left;
+    }
+    .terminal-line { margin-bottom: 6px; min-height: 1.4em; }
+    .terminal-prompt { color: var(--accent2); }
+    .terminal-text   { color: var(--text); }
+    .terminal-cursor {
+      display: inline-block; width: 8px; height: 14px;
+      background: var(--accent2); vertical-align: middle;
+      animation: blink .6s step-end infinite;
+    }
+
+    /* ════════════════════════
+       8. MORPHING SVG
+    ════════════════════════ */
+    .morph-demo {
+      display: flex; flex-direction: column; align-items: center; gap: 32px;
+    }
+    .morph-stage {
+      display: flex; gap: 48px; align-items: center; flex-wrap: wrap; justify-content: center;
+    }
+    .morph-item { text-align: center; }
+    .morph-label { font-size: 12px; color: var(--sub); margin-top: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .morph-svg { overflow: visible; }
+    .morph-path { transition: d .8s cubic-bezier(.68,-.55,.27,1.55), fill .8s ease; }
+    .morph-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .morph-btn {
+      padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--sub); cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .morph-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .morph-hint { font-size: 12px; color: var(--muted); }
+
+    /* ════════════════════════
+       9. IMAGE DISTORTION
+    ════════════════════════ */
+    .distort-demo { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 100%; }
+    .distort-grid { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .distort-card {
+      width: 200px; height: 240px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+      border: 1px solid var(--border); overflow: hidden;
+      position: relative; cursor: crosshair;
+      background: var(--card);
+    }
+    .distort-card .distort-content {
+      position: relative; z-index: 1; text-align: center;
+      transition: filter .3s;
+      pointer-events: none;
+    }
+    .distort-card .d-icon { font-size: 40px; margin-bottom: 8px; display: block; }
+    .distort-card .d-name { font-size: 14px; font-weight: 700; }
+    .distort-hint { font-size: 12px; color: var(--muted); }
+    /* SVG filter defined inline */
+
+    /* ════════════════════════
+       10. INFINITE GALLERY
+    ════════════════════════ */
+    #panel-gallery { flex-direction: column; gap: 0; justify-content: center; overflow: hidden; }
+    .gallery-track-wrap {
+      overflow: hidden; padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .gallery-track-wrap:nth-child(2) { border-top: none; }
+    .gallery-track {
+      display: flex; gap: 16px; width: max-content;
+      animation: galleryScroll 20s linear infinite;
+    }
+    .gallery-track-wrap:nth-child(2) .gallery-track {
+      animation: galleryScrollReverse 25s linear infinite;
+    }
+    .gallery-track-wrap:hover .gallery-track { animation-play-state: paused; }
+    @keyframes galleryScroll        { from{ transform:translateX(0); }    to{ transform:translateX(-50%); } }
+    @keyframes galleryScrollReverse { from{ transform:translateX(-50%); } to{ transform:translateX(0); } }
+    .gallery-card {
+      width: 200px; height: 140px; border-radius: 12px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px;
+      border: 1px solid var(--border); background: var(--card);
+      font-size: 13px; font-weight: 600; color: var(--sub);
+      transition: border-color .2s, transform .2s;
+    }
+    .gallery-card:hover { border-color: var(--accent); transform: scale(1.03); }
+    .gallery-card .g-icon { font-size: 28px; }
+    .gallery-hint {
+      font-size: 12px; color: var(--muted); text-align: center;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Effects<span>.</span>Lab</div>
+  <span class="topbar-sep">·</span>
+  <span class="topbar-desc">Efectos con librerías — demo interactivo</span>
+  <a href="../demo-effects.html" class="topbar-back">← Volver al demo de efectos</a>
+</div>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-label">Efectos</div>
+    <button class="effect-btn active" data-panel="lenis" data-title="Smooth Scroll — Lenis" data-desc="Scroll con inercia natural. Notás la diferencia al soltar la rueda." data-lib="Lenis">
+      <div class="effect-btn-name">Smooth Scroll</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> Lenis</div>
+    </button>
+    <button class="effect-btn" data-panel="tilt" data-title="3D Tilt Card — VanillaTilt" data-desc="Cards que se inclinan en 3D con brillo siguiendo el mouse." data-lib="VanillaTilt">
+      <div class="effect-btn-name">3D Tilt Card</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> VanillaTilt</div>
+    </button>
+    <button class="effect-btn" data-panel="transition" data-title="Page Transition — GSAP" data-desc="Overlay animado que cubre y descubre la pantalla al navegar." data-lib="GSAP">
+      <div class="effect-btn-name">Page Transition</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> GSAP</div>
+    </button>
+    <button class="effect-btn" data-panel="clip" data-title="Clip-path Reveal — CSS + JS" data-desc="Elementos que se revelan desde los costados al hacer scroll." data-lib="CSS + IntersectionObserver">
+      <div class="effect-btn-name">Clip-path Reveal</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> CSS + JS</div>
+    </button>
+    <button class="effect-btn" data-panel="noise" data-title="Noise Texture — Canvas API" data-desc="Grano animado sobre fondos para profundidad cinematográfica." data-lib="Canvas API">
+      <div class="effect-btn-name">Noise Texture</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> Canvas API</div>
+    </button>
+    <button class="effect-btn" data-panel="split" data-title="Split Screen Hover — CSS" data-desc="Las dos mitades se separan al hacer hover revelando el fondo." data-lib="CSS puro">
+      <div class="effect-btn-name">Split Screen Hover</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> CSS puro</div>
+    </button>
+    <button class="effect-btn" data-panel="typing" data-title="Typing Effect — JS puro" data-desc="Texto que se escribe solo letra a letra como una terminal." data-lib="JS puro">
+      <div class="effect-btn-name">Typing Effect</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> JS puro</div>
+    </button>
+    <button class="effect-btn" data-panel="morphsvg" data-title="Morphing SVG — CSS + JS" data-desc="Formas SVG que se transforman fluidamente de una a otra." data-lib="CSS + JS">
+      <div class="effect-btn-name">Morphing SVG</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> CSS + JS</div>
+    </button>
+    <button class="effect-btn" data-panel="distortion" data-title="Image Distortion — SVG Filter" data-desc="Distorsión al pasar el mouse usando feTurbulence de SVG." data-lib="SVG Filter">
+      <div class="effect-btn-name">Image Distortion</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> SVG Filter</div>
+    </button>
+    <button class="effect-btn" data-panel="gallery" data-title="Infinite Gallery — CSS Animation" data-desc="Galería infinita en dos filas con direcciones contrarias." data-lib="CSS Animation">
+      <div class="effect-btn-name">Infinite Gallery</div>
+      <div class="effect-btn-lib"><span class="lib-badge">Gratis</span> CSS Animation</div>
+    </button>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="stage-header">
+      <div>
+        <div class="stage-title" id="stage-title">Smooth Scroll — Lenis</div>
+        <div class="stage-desc"  id="stage-desc">Scroll con inercia natural. Notás la diferencia al soltar la rueda.</div>
+      </div>
+      <div class="stage-badges">
+        <span class="badge badge-lib"  id="stage-lib">Lenis</span>
+        <span class="badge badge-free">✓ Gratis</span>
+      </div>
+    </div>
+
+    <div class="stage-content">
+
+      <!-- 1. LENIS -->
+      <div class="panel active" id="panel-lenis">
+        <div class="lenis-wrapper" id="lenis-wrapper">
+          <div class="lenis-content" id="lenis-content">
+            <div class="lenis-section"><div class="lenis-num">01</div><div class="lenis-label">Scrolleá hacia abajo — notás la inercia</div></div>
+            <div class="lenis-section"><div class="lenis-num">02</div><div class="lenis-label">Al soltar la rueda, sigue deslizándose un poco más</div></div>
+            <div class="lenis-section"><div class="lenis-num">03</div><div class="lenis-label">La desaceleración es suave y natural</div></div>
+            <div class="lenis-section"><div class="lenis-num">04</div><div class="lenis-label">Sin Lenis el scroll se frena de golpe</div></div>
+            <div class="lenis-section"><div class="lenis-num">05</div><div class="lenis-label">Con Lenis se siente como una app nativa</div></div>
+            <div class="lenis-section"><div class="lenis-num">06</div><div class="lenis-label">3 líneas de código — impacto enorme en la experiencia</div></div>
+          </div>
+        </div>
+        <div class="lenis-footer">
+          <span><span class="scroll-arrow">↓</span> Scrolleá arriba — notás la inercia al soltar</span>
+          <div class="lenis-toggle">
+            <button class="toggle-btn active" id="smooth-on"  onclick="setSmoothScroll(true)">Smooth ON</button>
+            <button class="toggle-btn"        id="smooth-off" onclick="setSmoothScroll(false)">Smooth OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TILT -->
+      <div class="panel" id="panel-tilt">
+        <div class="tilt-grid" id="tilt-grid">
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">⚡</div><div class="t-name">JavaScript</div><div class="t-sub">ES2024</div></div></div>
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">🔷</div><div class="t-name">TypeScript</div><div class="t-sub">Tipos estrictos</div></div></div>
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">⚛️</div><div class="t-name">React</div><div class="t-sub">Hooks · Context</div></div></div>
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">🟢</div><div class="t-name">Node.js</div><div class="t-sub">Express · APIs</div></div></div>
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">🐍</div><div class="t-name">Python</div><div class="t-sub">Django · ML</div></div></div>
+          <div class="tilt-card"><div class="tilt-inner"><div class="t-icon">🎨</div><div class="t-name">CSS</div><div class="t-sub">Responsive</div></div></div>
+        </div>
+        <div class="tilt-hint">Pasá el mouse sobre las cards — se inclinan en 3D con brillo</div>
+      </div>
+
+      <!-- 3. PAGE TRANSITION -->
+      <div class="panel" id="panel-transition">
+        <div class="transition-demo">
+          <div class="fake-page">
+            <div class="page-overlay" id="page-overlay"></div>
+            <div class="page-num"   id="page-num">01</div>
+            <div class="page-title" id="page-title">Página Inicio</div>
+            <div class="page-sub"   id="page-sub">Hacé click en el botón para "navegar" a la siguiente página.</div>
+          </div>
+          <button class="btn-run" onclick="runTransition()">Navegar a otra página →</button>
+          <div class="trans-hint">Un overlay entra cubriendo la pantalla, el contenido cambia, el overlay sale</div>
+        </div>
+      </div>
+
+      <!-- 4. CLIP-PATH -->
+      <div class="panel" id="panel-clip">
+        <div class="clip-wrapper" id="clip-wrapper">
+          <div class="clip-item"><div class="clip-icon">🌐</div><div><div class="clip-title">Josefina García da Rosa</div><div class="clip-desc">Psicóloga clínica en Maldonado. Sitio web a medida con servicios, sobre mí y contacto.</div></div></div>
+          <div class="clip-item"><div class="clip-icon">📚</div><div><div class="clip-title">StudyLog</div><div class="clip-desc">App TypeScript para registrar sesiones de estudio. Interfaz limpia y responsive.</div></div></div>
+          <div class="clip-item"><div class="clip-icon">📷</div><div><div class="clip-title">Vanilla JS Instagram</div><div class="clip-desc">Clone de Instagram sin frameworks. JavaScript puro, sin dependencias externas.</div></div></div>
+          <div class="clip-item"><div class="clip-icon">🟢</div><div><div class="clip-title">Node.js REST API</div><div class="clip-desc">Backend con Express y autenticación JWT. Arquitectura limpia con separación de capas.</div></div></div>
+          <div class="clip-item"><div class="clip-icon">🐍</div><div><div class="clip-title">Python ML Model</div><div class="clip-desc">Modelo de machine learning para predicción. Pipeline de datos, entrenamiento y evaluación.</div></div></div>
+          <div class="clip-item"><div class="clip-icon">🔷</div><div><div class="clip-title">TypeScript Dashboard</div><div class="clip-desc">Panel de administración con React y TypeScript. Tablas, gráficos y filtros en tiempo real.</div></div></div>
+        </div>
+        <div class="clip-footer">↑ Scrolleá — cada bloque se revela desde el costado</div>
+      </div>
+
+      <!-- 5. NOISE -->
+      <div class="panel" id="panel-noise">
+        <div class="noise-demo">
+          <div class="noise-box" id="noise-box">
+            <div class="noise-bg"></div>
+            <canvas id="noise-canvas"></canvas>
+            <div class="noise-text">
+              <h3>Grain cinematográfico</h3>
+              <p>Toggleá ON/OFF para ver la diferencia</p>
+            </div>
+          </div>
+          <div class="noise-controls">
+            <span class="noise-label">Grain:</span>
+            <div class="toggle-row">
+              <button class="toggle-btn active" id="btn-on"  onclick="setNoise(true)">ON</button>
+              <button class="toggle-btn"        id="btn-off" onclick="setNoise(false)">OFF</button>
+            </div>
+            <div class="slider-wrap">
+              <span class="noise-label">Intensidad:</span>
+              <input type="range" id="noise-slider" min="5" max="80" value="35" oninput="setIntensity(this.value)" />
+              <span class="slider-val" id="slider-val">35%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. SPLIT SCREEN -->
+      <div class="panel" id="panel-split">
+        <div class="split-scene">
+          <div class="split-divider"></div>
+          <div class="split-half">
+            <div class="split-bg">&lt;/&gt;</div>
+            <div class="split-content">
+              <div class="split-label">Frontend</div>
+              <div class="split-title">Diseño</div>
+              <div class="split-sub">React · CSS · UI</div>
+            </div>
+          </div>
+          <div class="split-half">
+            <div class="split-bg">{ }</div>
+            <div class="split-content">
+              <div class="split-label">Backend</div>
+              <div class="split-title">Lógica</div>
+              <div class="split-sub">Node · Python · APIs</div>
+            </div>
+          </div>
+          <div class="split-hint">Pasá el mouse sobre la pantalla</div>
+        </div>
+      </div>
+
+      <!-- 7. TYPING EFFECT -->
+      <div class="panel" id="panel-typing">
+        <div class="typing-demo">
+          <div class="typing-display">
+            <span class="typing-prefix">Soy </span><span id="typing-text"></span><span class="typing-cursor"></span>
+          </div>
+          <div class="terminal-box">
+            <div class="terminal-line"><span class="terminal-prompt">osiris@dev:~$ </span><span id="term-text"></span><span class="terminal-cursor" id="term-cursor"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. MORPHING SVG -->
+      <div class="panel" id="panel-morphsvg">
+        <div class="morph-demo">
+          <div class="morph-stage">
+            <div class="morph-item">
+              <svg class="morph-svg" width="180" height="180" viewBox="0 0 200 200">
+                <path id="morph-path-1" class="morph-path" fill="#6366f1"
+                  d="M100,20 C140,20 180,60 180,100 C180,140 140,180 100,180 C60,180 20,140 20,100 C20,60 60,20 100,20 Z"/>
+              </svg>
+              <div class="morph-label">Forma activa</div>
+            </div>
+          </div>
+          <div class="morph-controls">
+            <button class="morph-btn active" onclick="morphTo('circle',this)">Círculo</button>
+            <button class="morph-btn" onclick="morphTo('blob1',this)">Blob 1</button>
+            <button class="morph-btn" onclick="morphTo('blob2',this)">Blob 2</button>
+            <button class="morph-btn" onclick="morphTo('star',this)">Estrella</button>
+            <button class="morph-btn" onclick="morphTo('diamond',this)">Diamante</button>
+          </div>
+          <div class="morph-hint">Clickeá cada forma para ver la transición</div>
+        </div>
+      </div>
+
+      <!-- 9. IMAGE DISTORTION -->
+      <div class="panel" id="panel-distortion">
+        <!-- SVG filter definition -->
+        <svg style="position:absolute;width:0;height:0">
+          <defs>
+            <filter id="distort-filter" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence id="fe-turb" type="fractalNoise" baseFrequency="0" numOctaves="3" result="noise"/>
+              <feDisplacementMap id="fe-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+        </svg>
+        <div class="distort-demo">
+          <div class="distort-grid">
+            <div class="distort-card" data-distort>
+              <div class="distort-content"><span class="d-icon">⚡</span><div class="d-name">JavaScript</div></div>
+            </div>
+            <div class="distort-card" data-distort>
+              <div class="distort-content"><span class="d-icon">⚛️</span><div class="d-name">React</div></div>
+            </div>
+            <div class="distort-card" data-distort>
+              <div class="distort-content"><span class="d-icon">🐍</span><div class="d-name">Python</div></div>
+            </div>
+          </div>
+          <div class="distort-hint">Pasá el mouse sobre las cards — se distorsionan con SVG feTurbulence</div>
+        </div>
+      </div>
+
+      <!-- 10. INFINITE GALLERY -->
+      <div class="panel" id="panel-gallery">
+        <div class="gallery-track-wrap">
+          <div class="gallery-track" id="gallery-1"></div>
+        </div>
+        <div class="gallery-track-wrap">
+          <div class="gallery-track" id="gallery-2"></div>
+        </div>
+        <div class="gallery-hint">Hover para pausar · Las filas van en direcciones contrarias</div>
+      </div>
+
+    </div><!-- /stage-content -->
+  </div><!-- /stage -->
+</div><!-- /layout -->
+
+<script>
+/* ════════════════════════════════════════════
+   PANEL SWITCHER
+════════════════════════════════════════════ */
+document.querySelectorAll('.effect-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.panel;
+
+    // update sidebar
+    document.querySelectorAll('.effect-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // update header
+    document.getElementById('stage-title').textContent = btn.dataset.title;
+    document.getElementById('stage-desc').textContent  = btn.dataset.desc;
+    document.getElementById('stage-lib').textContent   = btn.dataset.lib;
+
+    // swap panel
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+
+    // per-panel init (small delay so panel is visible/sized first)
+    if (id === 'tilt')  setTimeout(initTilt, 30);
+    if (id === 'clip')  setTimeout(initClip, 30);
+    if (id === 'noise') setTimeout(initNoise, 30);
+  });
+});
+
+/* ════════════════════════════════════════════
+   1. SMOOTH SCROLL — custom lerp
+      (same concept as Lenis but works in any container)
+════════════════════════════════════════════ */
+const lenisWrapper = document.getElementById('lenis-wrapper');
+const lenisContent = document.getElementById('lenis-content');
+
+let scrollTarget  = 0;
+let scrollCurrent = 0;
+let smoothEnabled = true;
+
+// intercept wheel on the wrapper
+lenisWrapper.addEventListener('wheel', e => {
+  e.preventDefault();
+  const max = lenisContent.scrollHeight - lenisWrapper.clientHeight;
+  scrollTarget = Math.max(0, Math.min(scrollTarget + e.deltaY, max));
+}, { passive: false });
+
+// lerp loop — same algorithm Lenis uses internally
+function lerpTick() {
+  if (smoothEnabled) {
+    scrollCurrent += (scrollTarget - scrollCurrent) * 0.075; // ease factor
+  } else {
+    scrollCurrent = scrollTarget; // instant, no lerp
+  }
+  lenisContent.style.transform = `translateY(${-scrollCurrent}px)`;
+  requestAnimationFrame(lerpTick);
+}
+lerpTick();
+
+function setSmoothScroll(on) {
+  smoothEnabled = on;
+  document.getElementById('smooth-on').classList.toggle('active', on);
+  document.getElementById('smooth-off').classList.toggle('active', !on);
+}
+
+/* ════════════════════════════════════════════
+   2. VANILLA TILT — init on panel open
+      (elements must be visible/sized first)
+════════════════════════════════════════════ */
+let tiltInited = false;
+function initTilt() {
+  if (tiltInited) return;
+  tiltInited = true;
+  VanillaTilt.init(document.querySelectorAll('.tilt-card'), {
+    max: 15,
+    speed: 400,
+    glare: true,
+    'max-glare': 0.25,
+    perspective: 800,
+  });
+}
+
+/* ════════════════════════════════════════════
+   3. PAGE TRANSITION — GSAP timeline
+════════════════════════════════════════════ */
+const pages = [
+  { num:'01', title:'Página Inicio',   sub:'Hacé click en el botón para "navegar" a la siguiente página.' },
+  { num:'02', title:'Sobre mí',        sub:'Soy Osiris Fernández, developer full-stack basado en Uruguay.' },
+  { num:'03', title:'Proyectos',       sub:'Proyectos realizados a medida para clientes reales.' },
+  { num:'04', title:'Contacto',        sub:'¿Tenés un proyecto en mente? Hablemos sin compromiso.' },
+];
+let pageIdx = 0, inTransition = false;
+
+function runTransition() {
+  if (inTransition) return;
+  inTransition = true;
+  const next = pages[(pageIdx + 1) % pages.length];
+  const overlay = document.getElementById('page-overlay');
+
+  gsap.timeline({ onComplete: () => { inTransition = false; } })
+    .to(overlay, { x: '0%', duration: .4, ease: 'power2.inOut' })
+    .call(() => {
+      pageIdx = (pageIdx + 1) % pages.length;
+      document.getElementById('page-num').textContent   = next.num;
+      document.getElementById('page-title').textContent = next.title;
+      document.getElementById('page-sub').textContent   = next.sub;
+    })
+    .to(overlay, { x: '101%', duration: .4, ease: 'power2.inOut' })
+    .set(overlay, { x: '-101%' }); // reset for next run
+}
+
+/* ════════════════════════════════════════════
+   4. CLIP-PATH — scroll-linked bidireccional
+      clip-path se calcula directo del scrollTop
+      → scroll abajo: se revela
+      → scroll arriba: se esconde de vuelta
+════════════════════════════════════════════ */
+function initClip() {
+  const wrapper = document.getElementById('clip-wrapper');
+  const items   = wrapper.querySelectorAll('.clip-item');
+
+  wrapper.scrollTop = 0;
+
+  function update() {
+    const scrollTop = wrapper.scrollTop;
+    const wrapperH  = wrapper.clientHeight;
+
+    items.forEach((el, i) => {
+      // revela cuando el item entra al viewport desde abajo
+      const revealStart = el.offsetTop - wrapperH * 0.95;
+      const revealEnd   = el.offsetTop - wrapperH * 0.1;
+
+      let p = (scrollTop - revealStart) / (revealEnd - revealStart);
+      p = Math.max(0, Math.min(1, p)); // clamp 0→1
+
+      const hidden = Math.round((1 - p) * 100);
+      // pares: revelan desde izquierda | impares: desde derecha
+      el.style.clipPath = i % 2 === 0
+        ? `inset(0 0 0 ${hidden}%)`
+        : `inset(0 ${hidden}% 0 0)`;
+    });
+  }
+
+  wrapper.addEventListener('scroll', update);
+  update(); // estado inicial
+}
+
+/* ════════════════════════════════════════════
+   5. NOISE TEXTURE — Canvas API
+════════════════════════════════════════════ */
+let noiseOn  = true;
+let noiseOpacity = 0.35;
+let noiseRaf = null;
+
+function initNoise() {
+  const canvas = document.getElementById('noise-canvas');
+  const box    = document.getElementById('noise-box');
+  canvas.width  = box.clientWidth;
+  canvas.height = box.clientHeight;
+  renderNoise();
+}
+
+function renderNoise() {
+  noiseRaf = requestAnimationFrame(renderNoise);
+  if (!noiseOn) return;
+  const canvas = document.getElementById('noise-canvas');
+  const ctx    = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  if (!W || !H) return;
+  const img  = ctx.createImageData(W, H);
+  const data = img.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const v = Math.random() * 255;
+    data[i] = data[i+1] = data[i+2] = v;
+    data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  canvas.style.opacity = noiseOpacity;
+}
+
+function setNoise(on) {
+  noiseOn = on;
+  document.getElementById('btn-on').classList.toggle('active', on);
+  document.getElementById('btn-off').classList.toggle('active', !on);
+  const canvas = document.getElementById('noise-canvas');
+  if (!on) canvas.style.opacity = 0;
+  else     canvas.style.opacity = noiseOpacity;
+}
+
+function setIntensity(val) {
+  noiseOpacity = val / 100;
+  document.getElementById('slider-val').textContent = val + '%';
+  if (noiseOn) document.getElementById('noise-canvas').style.opacity = noiseOpacity;
+}
+
+// per-panel init for new panels
+document.querySelectorAll('.effect-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.panel;
+    if (id === 'typing')     setTimeout(initTyping, 30);
+    if (id === 'gallery')    setTimeout(initGallery, 30);
+    if (id === 'distortion') setTimeout(initDistortion, 30);
+  });
+});
+
+/* ════════════════════════════════════════════
+   6. SPLIT SCREEN — JS hover (evita trigger al abrir el panel)
+════════════════════════════════════════════ */
+(function () {
+  const scene = document.querySelector('.split-scene');
+  scene.addEventListener('mouseenter', () => scene.classList.add('hovered'));
+  scene.addEventListener('mouseleave', () => scene.classList.remove('hovered'));
+})();
+
+/* ════════════════════════════════════════════
+   7. TYPING EFFECT
+════════════════════════════════════════════ */
+const typingStrings = ['Developer.', 'Full-Stack.', 'Builder.', 'Curioso.', 'Osiris.'];
+const termLines = [
+  'git clone https://github.com/OsirisFer',
+  'cd portfolio && npm install',
+  'npm run dev → localhost:3000',
+  'ready. ✓',
+];
+let typingInited = false;
+
+function initTyping() {
+  if (typingInited) return;
+  typingInited = true;
+
+  // Hero typewriter
+  let si = 0, ci = 0, deleting = false;
+  const el = document.getElementById('typing-text');
+  function typeHero() {
+    const str = typingStrings[si];
+    if (!deleting) {
+      el.textContent = str.slice(0, ++ci);
+      if (ci === str.length) { deleting = true; setTimeout(typeHero, 1400); return; }
+    } else {
+      el.textContent = str.slice(0, --ci);
+      if (ci === 0) { deleting = false; si = (si+1) % typingStrings.length; }
+    }
+    setTimeout(typeHero, deleting ? 40 : 80);
+  }
+  typeHero();
+
+  // Terminal typewriter
+  let li = 0, lci = 0;
+  const tel = document.getElementById('term-text');
+  const tcur = document.getElementById('term-cursor');
+  function typeTerm() {
+    if (li >= termLines.length) { li = 0; lci = 0; tel.textContent = ''; setTimeout(typeTerm, 800); return; }
+    const line = termLines[li];
+    if (lci <= line.length) {
+      tel.textContent = line.slice(0, lci++);
+      setTimeout(typeTerm, lci === line.length + 1 ? 700 : 55);
+    } else {
+      li++; lci = 0; tel.textContent = '';
+      setTimeout(typeTerm, 200);
+    }
+  }
+  typeTerm();
+}
+
+/* ════════════════════════════════════════════
+   8. MORPHING SVG
+════════════════════════════════════════════ */
+const morphShapes = {
+  circle:  { d: 'M100,20 C140,20 180,60 180,100 C180,140 140,180 100,180 C60,180 20,140 20,100 C20,60 60,20 100,20 Z', fill: '#6366f1' },
+  blob1:   { d: 'M100,15 C130,10 175,40 185,80 C195,120 170,165 130,178 C90,191 45,170 28,135 C11,100 25,55 55,35 C72,24 85,18 100,15 Z', fill: '#8b5cf6' },
+  blob2:   { d: 'M95,18 C125,5 178,30 188,75 C198,120 168,172 120,182 C72,192 22,160 15,110 C8,65 40,28 70,20 C80,17 88,19 95,18 Z', fill: '#a855f7' },
+  star:    { d: 'M100,10 L118,70 L180,70 L130,108 L148,170 L100,132 L52,170 L70,108 L20,70 L82,70 Z', fill: '#6366f1' },
+  diamond: { d: 'M100,15 L185,100 L100,185 L15,100 Z', fill: '#818cf8' },
+};
+
+function morphTo(shape, btn) {
+  document.querySelectorAll('.morph-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const s = morphShapes[shape];
+  const path = document.getElementById('morph-path-1');
+  // Animate with GSAP (already loaded)
+  gsap.to(path, { attr: { d: s.d, fill: s.fill }, duration: .7, ease: 'elastic.out(1, 0.6)' });
+}
+
+/* ════════════════════════════════════════════
+   9. IMAGE DISTORTION — SVG feTurbulence
+════════════════════════════════════════════ */
+let distortInited = false;
+function initDistortion() {
+  if (distortInited) return;
+  distortInited = true;
+  document.querySelectorAll('[data-distort]').forEach(card => {
+    const turb = document.getElementById('fe-turb');
+    const disp = document.getElementById('fe-disp');
+
+    card.addEventListener('mouseenter', () => {
+      card.querySelector('.distort-content').style.filter = 'url(#distort-filter)';
+      gsap.to({ bf: 0, sc: 0 }, {
+        bf: 0.035, sc: 40, duration: .4, ease: 'power2.out',
+        onUpdate: function() {
+          turb.setAttribute('baseFrequency', this.targets()[0].bf);
+          disp.setAttribute('scale', this.targets()[0].sc);
+        }
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      gsap.to({ bf: 0.035, sc: 40 }, {
+        bf: 0, sc: 0, duration: .5, ease: 'power2.out',
+        onUpdate: function() {
+          turb.setAttribute('baseFrequency', this.targets()[0].bf);
+          disp.setAttribute('scale', this.targets()[0].sc);
+        },
+        onComplete: () => {
+          card.querySelector('.distort-content').style.filter = '';
+        }
+      });
+    });
+  });
+}
+
+/* ════════════════════════════════════════════
+   10. INFINITE GALLERY
+════════════════════════════════════════════ */
+const galleryItems = [
+  { icon:'🌐', name:'Jose Website' },
+  { icon:'📚', name:'StudyLog' },
+  { icon:'📷', name:'Vanilla JS' },
+  { icon:'⚡', name:'JavaScript' },
+  { icon:'🔷', name:'TypeScript' },
+  { icon:'⚛️', name:'React' },
+  { icon:'🟢', name:'Node.js' },
+  { icon:'🐍', name:'Python' },
+  { icon:'🎨', name:'CSS' },
+  { icon:'🧠', name:'Josefina' },
+];
+
+function initGallery() {
+  const g1 = document.getElementById('gallery-1');
+  const g2 = document.getElementById('gallery-2');
+  if (g1.children.length) return;
+
+  // double the items for seamless loop
+  [...galleryItems, ...galleryItems].forEach(item => {
+    g1.innerHTML += `<div class="gallery-card"><div class="g-icon">${item.icon}</div>${item.name}</div>`;
+  });
+  [...galleryItems, ...galleryItems].reverse().forEach(item => {
+    g2.innerHTML += `<div class="gallery-card"><div class="g-icon">${item.icon}</div>${item.name}</div>`;
+  });
+}
+</script>
+</body>
+</html>
