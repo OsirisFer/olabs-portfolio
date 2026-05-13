@@ -7,6 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6CSSNNVRRF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-6CSSNNVRRF');
+  </script>
+
   <!-- Lenis smooth scroll -->
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- GSAP + ScrollTrigger -->
@@ -410,12 +419,12 @@
     }
     .pricing-header { margin-bottom: 20px; }
     .pricing-price {
-      display: flex; align-items: baseline; gap: 4px;
+      display: flex; align-items: flex-start; gap: 6px;
       margin-bottom: 14px; justify-content: center;
     }
-    .pricing-currency { font-size: 1rem; font-weight: 600; color: var(--sub); line-height: 1; padding-bottom: 4px; }
+    .pricing-currency { font-size: 1rem; font-weight: 600; color: var(--sub); line-height: 1; padding-top: 6px; }
     .pricing-amount { font-size: 2.8rem; font-weight: 800; color: var(--text); line-height: 1; }
-    .pricing-custom { font-size: 2.8rem; font-weight: 800; color: var(--text); line-height: 1; }
+    .pricing-custom { font-size: 11px; font-weight: 500; color: var(--muted); line-height: 1.4; }
     .pricing-name {
       font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px;
     }
@@ -467,6 +476,86 @@
     footer a { color: var(--muted); text-decoration: none; transition: color .15s; }
     footer a:hover { color: var(--text); }
 
+    /* ── HAMBURGER ── */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 40px; height: 40px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 8px 9px;
+      transition: border-color .15s;
+      flex-shrink: 0;
+    }
+    .nav-hamburger:hover { border-color: var(--accent2); }
+    .nav-hamburger span {
+      display: block; width: 100%; height: 2px;
+      background: var(--text); border-radius: 2px;
+      transition: transform .25s, opacity .25s;
+      transform-origin: center;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── MOBILE MENU ── */
+    .mobile-menu {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 98;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      gap: 4px; padding: 136px 24px 48px;
+      opacity: 0; pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity .25s, transform .25s;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
+    .mobile-nav-link {
+      font-size: 28px; font-weight: 800;
+      color: var(--text); text-decoration: none;
+      padding: 18px 40px; border-radius: var(--radius-sm);
+      width: 100%; max-width: 340px; text-align: center;
+      transition: background .15s, color .15s;
+      letter-spacing: -.02em;
+    }
+    .mobile-nav-link:hover { background: var(--bg2); color: var(--accent2); }
+    .mobile-menu-divider {
+      width: 100%; max-width: 340px;
+      height: 1px; background: var(--border);
+      margin: 14px 0;
+    }
+    .mobile-lang-row {
+      display: flex; gap: 12px;
+      max-width: 340px; width: 100%;
+    }
+    .mobile-lang-btn {
+      flex: 1; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+      padding: 13px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600;
+      color: var(--text); font-family: inherit;
+      background: none; border: 1px solid var(--border);
+      cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+    }
+    .mobile-lang-btn:hover { border-color: var(--accent2); }
+    .mobile-lang-btn.active { border-color: var(--accent); color: var(--accent2); background: var(--accent-lt); }
+    .mobile-cta-link {
+      display: block;
+      background: var(--accent); color: #fff;
+      padding: 16px 40px; border-radius: var(--radius-sm);
+      font-size: 17px; font-weight: 700; text-decoration: none;
+      width: 100%; max-width: 340px; text-align: center;
+      margin-top: 14px;
+      box-shadow: 0 4px 20px rgba(99,102,241,.35);
+      transition: background .15s, transform .15s;
+    }
+    .mobile-cta-link:hover { background: var(--accent2); transform: translateY(-1px); }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       nav { padding: 0 24px; }
@@ -480,6 +569,8 @@
       .skill-cards { grid-template-columns: 1fr; }
       .hero-stats { gap: 32px; }
       .nav-links { display: none; }
+      .nav-cta { display: none; }
+      .nav-hamburger { display: flex; }
     }
   </style>
 </head>
@@ -512,8 +603,28 @@
         </div>
       </div>
       <a href="#contact" class="nav-cta" data-i18n="nav-cta">Hablemos →</a>
+      <button class="nav-hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#about" class="mobile-nav-link" data-i18n="nav-about" onclick="closeMobileMenu()">Nosotros</a>
+    <a href="#projects" class="mobile-nav-link" data-i18n="nav-projects" onclick="closeMobileMenu()">Proyectos</a>
+    <a href="#contact" class="mobile-nav-link" data-i18n="nav-contact" onclick="closeMobileMenu()">Contacto</a>
+    <div class="mobile-menu-divider"></div>
+    <div class="mobile-lang-row">
+      <button class="mobile-lang-btn active" id="mobile-lang-es" onclick="selectLang('es');updateMobileLang()">
+        <img src="https://flagcdn.com/uy.svg" width="20" height="14" alt="" style="border-radius:2px;"> Español
+      </button>
+      <button class="mobile-lang-btn" id="mobile-lang-en" onclick="selectLang('en');updateMobileLang()">
+        <img src="https://flagcdn.com/us.svg" width="20" height="14" alt="" style="border-radius:2px;"> English
+      </button>
+    </div>
+    <a href="#contact" class="mobile-cta-link" data-i18n="nav-cta" onclick="closeMobileMenu()">Hablemos →</a>
+  </div>
 
   <!-- HERO -->
   <div class="hero">
@@ -578,15 +689,17 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-5">Google Analytics configurado</span></li>
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-6">Entrega en 7 días hábiles</span></li>
           </ul>
-          <a class="pricing-cta" id="pricing-cta-btn" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <a class="pricing-cta" id="pricing-cta-btn" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Contratar →</a>
           <p class="pricing-note" data-i18n="price-note">Sin compromiso · Respondemos en menos de 2 horas</p>
         </div>
 
         <!-- Card 2: Sitio Web Completo -->
         <div class="pricing-card">
+          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
           <div class="pricing-header">
             <div class="pricing-price">
-              <span class="pricing-custom" data-i18n="price-custom">A consultar</span>
+              <span class="pricing-currency">USD</span>
+              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
             </div>
             <div class="pricing-name" data-i18n="price2-name">Sitio Web Completo</div>
             <div class="pricing-desc" data-i18n="price2-desc">Cotizado según alcance y complejidad del proyecto.</div>
@@ -602,28 +715,107 @@
             <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-6">Soporte post-entrega</span></li>
           </ul>
           <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn2" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
         </div>
 
-        <!-- Card 3: Aplicación Web -->
+        <!-- Card 3: Automatizaciones -->
         <div class="pricing-card">
+          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
           <div class="pricing-header">
             <div class="pricing-price">
-              <span class="pricing-custom" data-i18n="price-custom">A consultar</span>
+              <span class="pricing-currency">USD</span>
+              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
             </div>
-            <div class="pricing-name" data-i18n="price3-name">Aplicación Web a Medida</div>
-            <div class="pricing-desc" data-i18n="price3-desc">Soluciones digitales personalizadas para tu negocio.</div>
+            <div class="pricing-name" data-i18n="price3-name">Automatizaciones para Negocios</div>
+            <div class="pricing-desc" data-i18n="price3-desc">Eliminamos tareas repetitivas para que tu equipo se enfoque en lo que importa.</div>
           </div>
           <hr class="pricing-divider"/>
           <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
           <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-1">Sistema de usuarios y roles</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-2">Base de datos y lógica de negocio</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-3">Integraciones con APIs externas</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-4">Dashboard o reportes</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-5">Escalable y seguro</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-6">Mantenimiento y soporte continuo</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-1">Automatización de procesos internos</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-2">Integración entre herramientas</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-3">Notificaciones y alertas automáticas</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-4">Reportes y dashboards automáticos</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-5">Conexión con WhatsApp, email y más</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-6">Soporte y ajustes continuos</span></li>
           </ul>
           <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn3" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
+        </div>
+
+        <!-- Card 4: Chatbots -->
+        <div class="pricing-card">
+          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
+          <div class="pricing-header">
+            <div class="pricing-price">
+              <span class="pricing-currency">USD</span>
+              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
+            </div>
+            <div class="pricing-name" data-i18n="price4-name">Chatbots</div>
+            <div class="pricing-desc" data-i18n="price4-desc">Atención automática para tus clientes las 24 horas del día.</div>
+          </div>
+          <hr class="pricing-divider"/>
+          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
+          <ul class="pricing-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-1">Respuestas automáticas a preguntas frecuentes</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-2">Integración con WhatsApp e Instagram</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-3">Captura de leads automática</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-4">Disponible 24/7 sin costo de personal</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-5">Personalizado con el tono de tu marca</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-6">Reportes de conversaciones</span></li>
+          </ul>
+          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn4" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
+        </div>
+
+        <!-- Card 5: Soporte con IA -->
+        <div class="pricing-card">
+          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
+          <div class="pricing-header">
+            <div class="pricing-price">
+              <span class="pricing-currency">USD</span>
+              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
+            </div>
+            <div class="pricing-name" data-i18n="price5-name">Soporte con IA</div>
+            <div class="pricing-desc" data-i18n="price5-desc">Sistemas de soporte inteligente que resuelven sin intervención humana.</div>
+          </div>
+          <hr class="pricing-divider"/>
+          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
+          <ul class="pricing-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-1">Agente virtual de soporte técnico</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-2">Escalado automático a humanos</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-3">Base de conocimiento integrada</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-4">Multicanal (web, WhatsApp, email)</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-5">Historial y seguimiento de tickets</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-6">Dashboard de métricas de soporte</span></li>
+          </ul>
+          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn5" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
+        </div>
+
+        <!-- Card 6: Modelos Entrenados -->
+        <div class="pricing-card">
+          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
+          <div class="pricing-header">
+            <div class="pricing-price">
+              <span class="pricing-currency">USD</span>
+              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
+            </div>
+            <div class="pricing-name" data-i18n="price6-name">Modelos Entrenados</div>
+            <div class="pricing-desc" data-i18n="price6-desc">IA entrenada con la información de tu empresa para responder como tu negocio.</div>
+          </div>
+          <hr class="pricing-divider"/>
+          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
+          <ul class="pricing-list">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-1">Entrenamiento con tus documentos y datos</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-2">Respuestas específicas de tu negocio</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-3">Actualización continua del modelo</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-4">API propia para integrar donde quieras</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-5">Datos privados y seguros</span></li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-6">Soporte técnico incluido</span></li>
+          </ul>
+          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn6" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
+          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
         </div>
 
       </div>
@@ -927,7 +1119,7 @@
         'price-title':     'Inversión clara<br/>y <span class="accent-word">accesible.</span>',
         'price-sub':       'Sin sorpresas ni costos ocultos. Lo que ves es lo que pagás.',
         'price-badge':     'Más popular',
-        'price-custom':    'A consultar',
+        'price-custom':    '(Variable según alcance del proyecto)',
         'price-name':      'Landing Page Profesional',
         'price-desc':      'Diseño optimizado para conversión, entregado en 7 días.',
         'price-includes':  'Incluye:',
@@ -945,14 +1137,38 @@
         'p2i-4':           'Integración con redes sociales',
         'p2i-5':           'SEO avanzado',
         'p2i-6':           'Soporte post-entrega',
-        'price3-name':     'Aplicación Web a Medida',
-        'price3-desc':     'Soluciones digitales personalizadas para tu negocio.',
-        'p3i-1':           'Sistema de usuarios y roles',
-        'p3i-2':           'Base de datos y lógica de negocio',
-        'p3i-3':           'Integraciones con APIs externas',
-        'p3i-4':           'Dashboard o reportes',
-        'p3i-5':           'Escalable y seguro',
-        'p3i-6':           'Mantenimiento y soporte continuo',
+        'price3-name':     'Automatizaciones para Negocios',
+        'price3-desc':     'Eliminamos tareas repetitivas para que tu equipo se enfoque en lo que importa.',
+        'p3i-1':           'Automatización de procesos internos',
+        'p3i-2':           'Integración entre herramientas',
+        'p3i-3':           'Notificaciones y alertas automáticas',
+        'p3i-4':           'Reportes y dashboards automáticos',
+        'p3i-5':           'Conexión con WhatsApp, email y más',
+        'p3i-6':           'Soporte y ajustes continuos',
+        'price4-name':     'Chatbots',
+        'price4-desc':     'Atención automática para tus clientes las 24 horas del día.',
+        'p4i-1':           'Respuestas automáticas a preguntas frecuentes',
+        'p4i-2':           'Integración con WhatsApp e Instagram',
+        'p4i-3':           'Captura de leads automática',
+        'p4i-4':           'Disponible 24/7 sin costo de personal',
+        'p4i-5':           'Personalizado con el tono de tu marca',
+        'p4i-6':           'Reportes de conversaciones',
+        'price5-name':     'Soporte con IA',
+        'price5-desc':     'Sistemas de soporte inteligente que resuelven sin intervención humana.',
+        'p5i-1':           'Agente virtual de soporte técnico',
+        'p5i-2':           'Escalado automático a humanos',
+        'p5i-3':           'Base de conocimiento integrada',
+        'p5i-4':           'Multicanal (web, WhatsApp, email)',
+        'p5i-5':           'Historial y seguimiento de tickets',
+        'p5i-6':           'Dashboard de métricas de soporte',
+        'price6-name':     'Modelos Entrenados',
+        'price6-desc':     'IA entrenada con la información de tu empresa para responder como tu negocio.',
+        'p6i-1':           'Entrenamiento con tus documentos y datos',
+        'p6i-2':           'Respuestas específicas de tu negocio',
+        'p6i-3':           'Actualización continua del modelo',
+        'p6i-4':           'API propia para integrar donde quieras',
+        'p6i-5':           'Datos privados y seguros',
+        'p6i-6':           'Soporte técnico incluido',
         'price-cta':       'Cotizar ahora →',
         'price-note':      'Sin compromiso · Respondemos en menos de 2 horas',
         'contact-title':   '¿Tenés un proyecto<br/>en <span>mente?</span>',
@@ -1000,7 +1216,7 @@
         'price-title':     'Clear &amp; accessible<br/><span class="accent-word">investment.</span>',
         'price-sub':       'No surprises, no hidden costs. What you see is what you pay.',
         'price-badge':     'Most popular',
-        'price-custom':    'Get a quote',
+        'price-custom':    '(Variable based on<br/>project scope)',
         'price-name':      'Professional Landing Page',
         'price-desc':      'Conversion-optimized design, delivered in 7 days.',
         'price-includes':  'Includes:',
@@ -1018,15 +1234,39 @@
         'p2i-4':           'Social media integration',
         'p2i-5':           'Advanced SEO',
         'p2i-6':           'Post-delivery support',
-        'price3-name':     'Custom Web Application',
-        'price3-desc':     'Tailored digital solutions for your business.',
-        'p3i-1':           'User and role management',
-        'p3i-2':           'Database and business logic',
-        'p3i-3':           'Third-party API integrations',
-        'p3i-4':           'Dashboard or reports',
-        'p3i-5':           'Scalable and secure',
-        'p3i-6':           'Ongoing maintenance and support',
-        'price-cta':       'Get a quote →',
+        'price3-name':     'Business Automations',
+        'price3-desc':     'We eliminate repetitive tasks so your team can focus on what matters.',
+        'p3i-1':           'Internal process automation',
+        'p3i-2':           'Tool and platform integrations',
+        'p3i-3':           'Automatic notifications and alerts',
+        'p3i-4':           'Automated reports and dashboards',
+        'p3i-5':           'WhatsApp, email and more connections',
+        'p3i-6':           'Ongoing support and adjustments',
+        'price4-name':     'Chatbots',
+        'price4-desc':     'Automated customer service available 24 hours a day.',
+        'p4i-1':           'Automatic answers to common questions',
+        'p4i-2':           'WhatsApp and Instagram integration',
+        'p4i-3':           'Automatic lead capture',
+        'p4i-4':           '24/7 availability at no staffing cost',
+        'p4i-5':           'Customized with your brand voice',
+        'p4i-6':           'Conversation reports',
+        'price5-name':     'AI Support',
+        'price5-desc':     'Intelligent support systems that resolve issues without human intervention.',
+        'p5i-1':           'Virtual technical support agent',
+        'p5i-2':           'Automatic escalation to humans',
+        'p5i-3':           'Integrated knowledge base',
+        'p5i-4':           'Multichannel (web, WhatsApp, email)',
+        'p5i-5':           'Ticket history and tracking',
+        'p5i-6':           'Support metrics dashboard',
+        'price6-name':     'Trained AI Models',
+        'price6-desc':     'AI trained on your company\'s data to respond like your business.',
+        'p6i-1':           'Training with your documents and data',
+        'p6i-2':           'Answers specific to your business',
+        'p6i-3':           'Continuous model updates',
+        'p6i-4':           'Custom API to integrate anywhere',
+        'p6i-5':           'Private and secure data',
+        'p6i-6':           'Technical support included',
+        'price-cta':       'Hire us →',
         'price-note':      'No commitment · We reply in under 2 hours',
         'contact-title':   'Got a project<br/>in <span>mind?</span>',
         'contact-sub':     'Open to freelance projects, remote work and collaborations. No strings attached.',
@@ -1093,6 +1333,9 @@
       document.getElementById('pricing-cta-btn').href = waUrl;
       document.getElementById('pricing-cta-btn2').href = waUrl;
       document.getElementById('pricing-cta-btn3').href = waUrl;
+      document.getElementById('pricing-cta-btn4').href = waUrl;
+      document.getElementById('pricing-cta-btn5').href = waUrl;
+      document.getElementById('pricing-cta-btn6').href = waUrl;
       // html lang attribute
       document.documentElement.lang = lang;
     }
@@ -1112,6 +1355,24 @@
         b.classList.toggle('active', b.dataset.lang === lang);
       });
     }
+    /* ── MOBILE MENU ── */
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn  = document.getElementById('hamburger-btn');
+      const isOpen = menu.classList.toggle('open');
+      btn.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.remove('open');
+      document.getElementById('hamburger-btn').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function updateMobileLang() {
+      document.getElementById('mobile-lang-es').classList.toggle('active', currentLang === 'es');
+      document.getElementById('mobile-lang-en').classList.toggle('active', currentLang === 'en');
+    }
+
     document.addEventListener('click', e => {
       if (!e.target.closest('#lang-dropdown')) {
         document.getElementById('lang-menu').classList.remove('open');
