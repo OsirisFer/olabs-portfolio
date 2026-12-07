@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Osiris Fernández — Developer</title>
+  <meta name="description" content="Portfolio de Osiris Fernández, desarrollador de software en Uruguay." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-6CSSNNVRRF"></script>
@@ -16,1385 +18,909 @@
     gtag('config', 'G-6CSSNNVRRF');
   </script>
 
-  <!-- Lenis smooth scroll -->
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <!-- GSAP + ScrollTrigger -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Aplica el tema guardado antes de pintar, para evitar parpadeo -->
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #07070f;
-      --bg2:       #0e0e1a;
-      --card:      #11111f;
-      --border:    #1e1e32;
-      --text:      #e2e8f0;
-      --sub:       #94a3b8;
-      --muted:     #475569;
-      --accent:    #6366f1;
-      --accent2:   #818cf8;
-      --accent-lt: rgba(99,102,241,0.1);
-      --accent-bd: rgba(99,102,241,0.25);
-      --radius:    16px;
-      --radius-sm: 10px;
+      --radius: 18px;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+      --ease: cubic-bezier(.2,.7,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg: #0b0b0d;
+      --bg2: #121216;
+      --card: #141418;
+      --border: #24242b;
+      --text: #ededf0;
+      --sub: #a1a1aa;
+      --muted: #6b6b75;
+      --accent: #c8f560;
+      --accent-ink: #0b0b0d;
+      --accent-soft: rgba(200,245,96,.10);
+      --glow: rgba(200,245,96,.08);
+    }
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --bg2: #ececea;
+      --card: #ffffff;
+      --border: #e2e2dd;
+      --text: #141416;
+      --sub: #55555d;
+      --muted: #8a8a92;
+      --accent: #4d7c0f;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(77,124,15,.10);
+      --glow: rgba(77,124,15,.06);
     }
 
+    html { scroll-behavior: smooth; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-family: var(--sans);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background .3s, color .3s;
+    }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    /* Grilla de fondo sutil */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+      opacity: .45;
     }
 
-    /* ── BLOBS ── */
-    .blob {
-      position: fixed; border-radius: 50%;
-      filter: blur(120px); opacity: .18;
-      pointer-events: none; z-index: 0;
-    }
-    .blob-1 { width: 700px; height: 700px; background: #6366f1; top: -250px; right: -200px; }
-    .blob-2 { width: 500px; height: 500px; background: #8b5cf6; bottom: 5%;  left: -180px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    .mono { font-family: var(--mono); }
 
     /* ── NAV ── */
     nav {
-      position: fixed; inset: 0 0 auto;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 0 60px; height: 90px;
-      background: rgba(38,38,60,0.85);
-      backdrop-filter: blur(20px);
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 75%, transparent);
       border-bottom: 1px solid var(--border);
-      z-index: 99;
     }
-    .logo { height: 80px; width: auto; display: block; }
-    .nav-links { display: flex; gap: 4px; }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand {
+      font-family: var(--mono); font-weight: 500; font-size: 15px;
+      text-decoration: none; display: flex; align-items: center; gap: 8px;
+    }
+    .brand b { color: var(--accent); font-weight: 500; }
+    .nav-links { display: flex; gap: 2px; }
     .nav-links a {
-      padding: 8px 16px; border-radius: 8px;
-      font-size: 14px; font-weight: 500; color: var(--sub);
-      text-decoration: none; transition: color .15s, background .15s;
+      font-size: 14px; color: var(--sub); text-decoration: none;
+      padding: 8px 14px; border-radius: 10px; transition: color .2s, background .2s;
     }
-    .nav-links a:hover { color: var(--text); background: var(--bg2); }
-    .nav-cta {
-      background: var(--accent); color: #fff;
-      padding: 10px 22px; border-radius: var(--radius-sm);
-      font-size: 14px; font-weight: 600; text-decoration: none;
-      transition: background .15s, transform .15s;
-      box-shadow: 0 0 24px rgba(99,102,241,.4);
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--bg2); }
+    .nav-tools { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--sub);
+      font: 500 12px var(--mono); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: color .2s, border-color .2s;
     }
-    .nav-cta:hover { background: var(--accent2); transform: translateY(-1px); }
-    .lang-dropdown { position: relative; }
-    .lang-toggle {
-      background: none; border: 1px solid var(--border);
-      color: var(--text); padding: 7px 12px; border-radius: 8px;
-      cursor: pointer;
-      display: flex; align-items: center; gap: 6px;
-      transition: border-color .15s; font-family: inherit;
+    .icon-btn:hover { color: var(--text); border-color: var(--muted); }
+    .icon-btn svg { width: 16px; height: 16px; }
+    kbd {
+      font: 500 11px var(--mono); padding: 2px 6px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--bg2); color: var(--sub);
     }
-    .lang-toggle:hover { border-color: var(--accent2); }
-    .lang-chevron { font-size: 11px; color: var(--sub); line-height: 1; }
-    .lang-menu {
-      position: absolute; top: calc(100% + 8px); right: 0;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 6px;
-      display: flex; flex-direction: column; gap: 2px;
-      min-width: 140px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.5);
-      opacity: 0; pointer-events: none; transform: translateY(-6px);
-      transition: opacity .15s, transform .15s;
-      z-index: 200;
-    }
-    .lang-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
-    .lang-menu button {
-      background: none; border: none; cursor: pointer;
-      padding: 8px 12px; border-radius: 6px;
-      font-size: 14px; font-weight: 500; color: var(--text);
-      text-align: left; font-family: inherit;
-      display: flex; align-items: center; gap: 8px;
-      transition: background .1s; white-space: nowrap; width: 100%;
-    }
-    .lang-menu button:hover { background: var(--bg2); }
-    .lang-menu button.active { color: var(--accent2); }
+    .menu-btn { display: none; }
 
     /* ── HERO ── */
-    .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      justify-content: center; align-items: center;
-      text-align: center;
-      padding: 120px 40px 80px;
-      position: relative; z-index: 1;
-    }
-
-    .hero-badge {
+    .hero { padding: 120px 0 90px; }
+    .status {
       display: inline-flex; align-items: center; gap: 10px;
-      background: var(--accent-lt); border: 1px solid var(--accent-bd);
-      border-radius: 100px; padding: 8px 18px;
-      font-size: 13px; font-weight: 600; color: var(--accent2);
-      margin-bottom: 40px;
-      opacity: 0; /* animated by GSAP */
+      font: 500 13px var(--mono); color: var(--sub);
+      padding: 7px 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--card);
     }
-    .badge-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #4ade80;
-      box-shadow: 0 0 0 3px rgba(74,222,128,.2);
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; position: relative; }
+    .pulse::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%;
+      border: 2px solid #22c55e; animation: ping 1.8s infinite; opacity: 0;
     }
+    @keyframes ping { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
 
-    h1 {
-      font-size: clamp(3.2rem, 7vw, 6.8rem);
-      font-weight: 800;
-      line-height: 1.06;
-      letter-spacing: -.04em;
-      margin-bottom: 28px;
-      overflow: hidden;
+    .hero h1 {
+      font-size: clamp(2.6rem, 7vw, 5.4rem); line-height: 1.02; letter-spacing: -.035em;
+      font-weight: 700; margin: 28px 0 22px;
     }
-    /* each .char is injected by JS */
-    .char {
-      display: inline-block;
-      will-change: transform, opacity;
-    }
-    .char-space { display: inline-block; width: .28em; }
-    .accent-word { color: var(--accent2); }
-
-    .hero-desc {
-      font-size: 18px; color: var(--sub); line-height: 1.75;
-      max-width: 520px; margin: 0 auto 32px;
-      opacity: 0;
-    }
-
-    .hero-cycling {
-      font-size: 17px; color: var(--sub);
-      margin-bottom: 48px;
-      opacity: 0;
-      display: flex; align-items: center; justify-content: center;
-      white-space: nowrap;
-    }
-    .hero-cycling-prefix { font-weight: 500; flex-shrink: 0; white-space: nowrap; }
-    .hero-cycling-swap {
-      color: var(--accent2); font-weight: 700;
-      transition: opacity .2s ease;
-      display: inline-block; white-space: nowrap;
-      text-align: left;
-      /* min-width is set by JS after font load to fix layout */
-    }
-    .hero-cycling-swap.out { opacity: 0; }
-
-    .hero-actions {
-      display: flex; gap: 14px; justify-content: center;
-      flex-wrap: wrap;
-      opacity: 0; /* animated by GSAP */
-    }
-    .btn-primary {
-      background: var(--accent); color: #fff;
-      padding: 14px 30px; border-radius: var(--radius-sm);
-      font-size: 15px; font-weight: 600; text-decoration: none;
-      transition: background .15s, transform .15s, box-shadow .15s;
-      box-shadow: 0 4px 24px rgba(99,102,241,.35);
-    }
-    .btn-primary:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(99,102,241,.5); }
-    .btn-secondary {
+    .hero h1 .role { color: var(--muted); display: block; }
+    .hero h1 .role .typed { color: var(--accent); }
+    .caret { display: inline-block; width: .08em; height: .9em; background: var(--accent); margin-left: 4px; vertical-align: -0.08em; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero p.lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--sub); max-width: 620px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; font: 600 15px var(--sans);
+      text-decoration: none; cursor: pointer; border: 1px solid var(--border);
       background: var(--card); color: var(--text);
-      padding: 14px 30px; border-radius: var(--radius-sm);
-      font-size: 15px; font-weight: 600; text-decoration: none;
-      border: 1px solid var(--border);
-      transition: border-color .15s, transform .15s;
+      transition: transform .2s var(--ease), border-color .2s, background .2s;
     }
-    .btn-secondary:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .btn:hover { transform: translateY(-2px); border-color: var(--muted); }
+    .btn-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-accent:hover { border-color: var(--accent); filter: brightness(1.05); }
+    .btn svg { width: 17px; height: 17px; }
+    .socials { display: flex; gap: 8px; margin-top: 28px; }
+    .socials a {
+      width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--sub); background: var(--card);
+      transition: color .2s, border-color .2s, transform .2s var(--ease);
+    }
+    .socials a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+    .socials svg { width: 18px; height: 18px; }
 
-    .hero-stats {
-      display: flex; gap: 48px; justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 72px; padding-top: 48px;
-      border-top: 1px solid var(--border);
-      width: 100%;
-      opacity: 0; /* animated by GSAP */
-    }
-    .stat-n {
-      font-size: 2.4rem; font-weight: 800;
-      letter-spacing: -.03em;
-    }
-    .stat-n span { color: var(--accent2); }
-    .stat-l { font-size: 13px; color: var(--sub); margin-top: 4px; font-weight: 500; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 56px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .stat { background: var(--card); padding: 20px 22px; }
+    .stat-n { font-size: 1.7rem; font-weight: 700; letter-spacing: -.03em; color: var(--accent); }
+    .stat-l { font-size: 13.5px; color: var(--sub); }
 
-    /* ── SECTIONS ── */
-    .section { padding: 96px 60px; position: relative; z-index: 1; }
-    .section-inner { max-width: 1100px; margin: 0 auto; }
+    /* ── SECCIONES ── */
+    section { padding: 90px 0; scroll-margin-top: 60px; }
+    .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 40px; }
+    .sec-num { font: 500 14px var(--mono); color: var(--accent); }
+    .sec-title { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -.025em; font-weight: 700; }
+    .sec-line { flex: 1; height: 1px; background: var(--border); }
 
-    .section-label {
-      display: inline-flex; align-items: center; gap: 10px;
-      background: var(--accent-lt); border: 1px solid var(--accent-bd);
-      border-radius: 100px; padding: 6px 16px;
-      font-size: 12px; font-weight: 700; color: var(--accent2);
-      letter-spacing: .06em; text-transform: uppercase;
-      margin-bottom: 20px;
+    /* Tarjeta con brillo que sigue al cursor */
+    .card {
+      position: relative; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px; overflow: hidden;
+      transition: border-color .25s, transform .3s var(--ease);
     }
-    .section-title {
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 800; letter-spacing: -.03em;
-      color: var(--text); margin-bottom: 16px; line-height: 1.1;
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%);
+      transition: opacity .3s;
     }
-    .section-sub {
-      font-size: 16px; color: var(--sub);
-      line-height: 1.7; margin-bottom: 56px;
-    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+    .card-label { font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
 
-    /* ── ABOUT ── */
-    .about-bg { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    /* ── BENTO (Sobre mí) ── */
+    .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+    .b-bio { grid-column: span 4; grid-row: span 2; }
+    .b-loc { grid-column: span 2; }
+    .b-now { grid-column: span 2; }
+    .b-stack { grid-column: span 6; padding: 22px 0; }
+    .b-bio p { color: var(--sub); font-size: 1.05rem; margin-bottom: 14px; }
+    .b-bio p strong { color: var(--text); font-weight: 600; }
+    .bio-top { display: flex; gap: 18px; align-items: center; margin-bottom: 20px; }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 18px; flex-shrink: 0;
+      background: var(--accent-soft); border: 1px solid var(--border);
+      display: grid; place-items: center; font: 600 24px var(--mono); color: var(--accent);
+      object-fit: cover;
+    }
+    .bio-name { font-weight: 600; font-size: 1.15rem; }
+    .bio-role { color: var(--muted); font: 400 13px var(--mono); }
+    .clock { font-size: 2.4rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .clock-sub { color: var(--sub); font-size: 14px; }
+    .now-list { list-style: none; display: grid; gap: 10px; }
+    .now-list li { display: flex; gap: 10px; color: var(--sub); font-size: 14.5px; }
+    .now-list li span:first-child { color: var(--accent); font-family: var(--mono); }
 
-    .about-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 64px; align-items: center;
-    }
-    .about-text { font-size: 15px; color: var(--sub); line-height: 1.85; }
-    .about-text p { margin-bottom: 18px; }
-    .about-text strong { color: var(--text); font-weight: 600; }
-
-    .about-values { display: flex; flex-direction: column; gap: 14px; }
-    .about-value-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: var(--radius);
-      padding: 18px 22px;
-      transition: border-color .2s, transform .2s;
-      opacity: 0; transform: translateY(30px);
-    }
-    .about-value-item:hover { border-color: var(--accent); transform: translateX(4px) !important; }
-    .about-value-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .about-value-desc  { font-size: 13px; color: var(--sub); line-height: 1.5; }
-
-    /* ── PROJECTS ── */
-    .proj-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 420px));
-      gap: 20px;
-    }
-    .proj-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex; flex-direction: column;
-      text-decoration: none; color: inherit;
-      transition: border-color .2s, box-shadow .2s, transform .2s;
-      position: relative; overflow: hidden;
-      opacity: 0; transform: translateY(40px); /* animated by GSAP */
-    }
-    .proj-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      opacity: 0; transition: opacity .2s;
-    }
-    .proj-card:hover {
-      border-color: rgba(99,102,241,.35);
-      box-shadow: 0 12px 40px rgba(99,102,241,.12);
-      transform: translateY(-3px) !important;
-    }
-    .proj-card:hover::before { opacity: 1; }
-
-    .proj-preview {
-      width: 100%; height: 200px;
-      border-radius: 10px; overflow: hidden;
-      margin-bottom: 24px;
-      border: 1px solid rgba(99,102,241,.2);
-      background: var(--bg2);
-      position: relative;
-      box-shadow: 0 4px 20px rgba(0,0,0,.4);
-    }
-    .proj-preview img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: top;
-      transition: transform .5s ease;
-      display: block;
-    }
-    .proj-card:hover .proj-preview img { transform: scale(1.04); }
-
-    .proj-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .proj-tag {
-      font-size: 11px; font-weight: 600; letter-spacing: .04em;
-      padding: 4px 12px; border-radius: 100px;
-      background: var(--accent-lt); color: var(--accent2);
-      border: 1px solid var(--accent-bd);
+    .marquee { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+    .marquee-track { display: flex; gap: 12px; padding-right: 12px; animation: scroll 40s linear infinite; flex-shrink: 0; }
+    .b-stack:hover .marquee-track { animation-play-state: paused; }
+    @keyframes scroll { to { transform: translateX(-100%); } }
+    .chip {
+      font: 500 13px var(--mono); padding: 7px 14px; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--bg2); color: var(--sub); white-space: nowrap;
     }
 
-    .proj-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .proj-name { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-    .proj-desc { font-size: 13px; color: var(--sub); line-height: 1.65; flex: 1; }
-    .proj-footer {
+    /* ── PROYECTOS ── */
+    .projects { display: grid; gap: 22px; }
+    .project { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; padding: 0; }
+    .project:nth-child(even) .p-media { order: 2; }
+    .p-media { position: relative; min-height: 300px; background: var(--bg2); border-right: 1px solid var(--border); overflow: hidden; }
+    .project:nth-child(even) .p-media { border-right: 0; border-left: 1px solid var(--border); }
+    .p-media img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .6s var(--ease); }
+    .project:hover .p-media img { transform: scale(1.035); }
+    .p-placeholder {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font: 500 13px var(--mono); color: var(--muted);
+      background: repeating-linear-gradient(45deg, transparent 0 12px, var(--border) 12px 13px);
+    }
+    .p-placeholder span { background: var(--card); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; color: var(--sub); font-size: 14px; }
+    .p-body { padding: 32px; display: flex; flex-direction: column; }
+    .p-meta { font: 500 12px var(--mono); color: var(--accent); margin-bottom: 8px; }
+    .p-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 18px; }
+    .psr { display: grid; gap: 12px; margin-bottom: 22px; }
+    .psr div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; font-size: 14.5px; }
+    .psr dt { font: 500 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
+    .psr dd { color: var(--sub); }
+    .p-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+    .p-stack .chip { font-size: 12px; padding: 4px 10px; }
+    .p-links { display: flex; gap: 10px; margin-top: auto; }
+    .p-links a {
+      display: inline-flex; align-items: center; gap: 6px; font: 500 14px var(--sans);
+      color: var(--text); text-decoration: none; padding: 9px 14px; border-radius: 10px;
+      border: 1px solid var(--border); transition: border-color .2s, color .2s;
+    }
+    .p-links a:hover { border-color: var(--accent); color: var(--accent); }
+    .p-links svg { width: 15px; height: 15px; }
+
+    .nda { display: flex; gap: 14px; align-items: flex-start; margin-top: 22px; padding: 18px 22px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--sub); font-size: 15px; }
+    .nda svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; color: var(--accent); }
+
+    /* ── EXPERIENCIA ── */
+    .timeline { position: relative; display: grid; gap: 14px; }
+    .tl-item { display: grid; grid-template-columns: 170px 1fr; gap: 28px; }
+    .tl-date { font: 500 13px var(--mono); color: var(--muted); padding-top: 28px; }
+    .tl-role { font-weight: 600; font-size: 1.15rem; }
+    .tl-org { color: var(--accent); font-size: 14px; margin-bottom: 10px; }
+    .tl-desc { color: var(--sub); font-size: 15px; margin-bottom: 14px; }
+    .tl-item .p-stack { margin-bottom: 0; }
+    .tl-list { list-style: none; display: grid; gap: 8px; margin-bottom: 16px; }
+    .tl-list li { color: var(--sub); font-size: 15px; padding-left: 18px; position: relative; }
+    .tl-list li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-size: 12px; top: 3px; }
+    .tl-item.edu .card { padding: 20px 26px; }
+    .tl-item.edu .tl-org { margin-bottom: 0; }
+    .sub-head { font: 500 13px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 44px 0 16px; }
+    .certs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cert-name { font-weight: 600; margin-bottom: 6px; line-height: 1.35; }
+    .cert-org { font: 400 13px var(--mono); color: var(--muted); }
+    .cv-row { margin-top: 28px; display: flex; justify-content: flex-end; }
+
+    /* ── SKILLS ── */
+    .skills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .skills .card h3 { font-size: 1.05rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    .skills .card h3 span { font: 500 12px var(--mono); color: var(--accent); }
+    .skills .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ── CONTACTO ── */
+    .contact { text-align: center; padding: 70px 28px; }
+    .contact h2 { font-size: clamp(2.2rem, 6vw, 4.4rem); letter-spacing: -.035em; line-height: 1.05; margin-bottom: 18px; }
+    .contact h2 em { font-style: normal; color: var(--accent); }
+    .contact p { color: var(--sub); max-width: 520px; margin: 0 auto 34px; font-size: 1.1rem; }
+    .email-copy {
+      display: inline-flex; align-items: center; gap: 14px; cursor: pointer;
+      font: 500 clamp(1rem, 2.2vw, 1.3rem) var(--mono); color: var(--text);
+      padding: 16px 22px; border-radius: 14px; border: 1px dashed var(--muted); background: var(--bg2);
+      transition: border-color .2s;
+    }
+    .email-copy:hover { border-color: var(--accent); }
+    .email-copy .tag { font-size: 12px; color: var(--accent); }
+    .contact .socials { justify-content: center; margin-top: 30px; }
+
+    footer { border-top: 1px solid var(--border); padding: 30px 0; margin-top: 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 400 13px var(--mono); color: var(--muted); }
+
+    /* ── PALETA DE COMANDOS ── */
+    .cmdk-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+      display: none; align-items: flex-start; justify-content: center; padding-top: 14vh;
+    }
+    .cmdk-overlay.open { display: flex; }
+    .cmdk {
+      width: min(560px, 92vw); background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.4);
+      animation: pop .18s var(--ease);
+    }
+    @keyframes pop { from { transform: scale(.97); opacity: 0; } }
+    .cmdk input {
+      width: 100%; border: 0; outline: 0; background: transparent; color: var(--text);
+      font: 400 16px var(--sans); padding: 18px 20px; border-bottom: 1px solid var(--border);
+    }
+    .cmdk ul { list-style: none; max-height: 340px; overflow: auto; padding: 8px; }
+    .cmdk li {
       display: flex; justify-content: space-between; align-items: center;
-      margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);
+      padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 14.5px; color: var(--sub);
     }
-    .proj-link {
-      font-size: 13px; font-weight: 600; color: var(--accent2);
-      text-decoration: none; display: flex; align-items: center; gap: 6px;
-      transition: gap .15s;
-    }
-    .proj-card:hover .proj-link { gap: 10px; }
+    .cmdk li.sel { background: var(--bg2); color: var(--text); }
+    .cmdk li small { font: 400 12px var(--mono); color: var(--muted); }
+    .cmdk .empty { padding: 18px; color: var(--muted); font-size: 14px; text-align: center; }
 
-    /* ── CONTACT ── */
-    .contact-box {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 72px 80px;
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 48px; flex-wrap: wrap;
-      position: relative; overflow: hidden;
-      opacity: 0; transform: translateY(40px); /* animated by GSAP */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); opacity: 0;
+      background: var(--text); color: var(--bg); font: 500 14px var(--sans);
+      padding: 10px 18px; border-radius: 10px; transition: all .25s var(--ease); z-index: 120; pointer-events: none;
     }
-    .contact-box::before {
-      content: '';
-      position: absolute; top: -100px; right: -100px;
-      width: 350px; height: 350px;
-      background: var(--accent); border-radius: 50%;
-      filter: blur(100px); opacity: .12;
-    }
-    .contact-left { position: relative; z-index: 1; }
-    .contact-left h2 {
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 800; letter-spacing: -.03em;
-      color: var(--text); margin-bottom: 14px; line-height: 1.1;
-    }
-    .contact-left h2 span { color: var(--accent2); }
-    .contact-left p { font-size: 15px; color: var(--sub); max-width: 380px; line-height: 1.7; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .contact-right { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
-    .c-btn {
-      display: flex; align-items: center; gap: 14px;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 16px 24px;
-      text-decoration: none;
-      transition: border-color .2s, transform .2s;
-      white-space: nowrap;
-    }
-    .c-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
-    .c-btn-icon { width: 22px; height: 22px; flex-shrink: 0; }
-    .c-btn-text { font-size: 14px; font-weight: 600; color: var(--text); }
-    .c-btn-sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    /* Animación de aparición */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.in { opacity: 1; transform: none; }
 
-    .c-btn-accent {
-      background: var(--accent); border-color: var(--accent);
-      box-shadow: 0 4px 20px rgba(99,102,241,.3);
-    }
-    .c-btn-accent:hover { background: var(--accent2); border-color: var(--accent2); }
+    /* Textos de ejemplo pendientes de completar */
+    .todo { outline: 1px dashed #f59e0b; outline-offset: 3px; border-radius: 4px; }
 
-    /* ── PRICING ── */
-    .pricing-wrap {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      padding: 20px 0 40px;
-      align-items: stretch;
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+      html { scroll-behavior: auto; }
     }
-    @media (max-width: 900px) { .pricing-wrap { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; } }
-    .pricing-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 32px 28px;
-      box-shadow: 0 8px 40px rgba(99,102,241,.08);
-      position: relative; overflow: hidden;
-      transition: border-color .3s, box-shadow .3s, transform .3s;
-      cursor: default; display: flex; flex-direction: column;
-    }
-    .pricing-card:hover {
-      border-color: var(--accent);
-      box-shadow: 0 20px 60px rgba(99,102,241,.25);
-      transform: translateY(-5px);
-    }
-    .pricing-card::before {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(99,102,241,.06) 0%, transparent 55%);
-      pointer-events: none;
-    }
-    .pricing-card-featured {
-      border-color: var(--accent);
-      box-shadow: 0 8px 40px rgba(99,102,241,.2);
-    }
-    .pricing-badge {
-      display: inline-block; font-size: 11px; font-weight: 700;
-      background: var(--accent-lt); color: var(--accent2);
-      border: 1px solid var(--accent-bd); border-radius: 20px;
-      padding: 3px 10px; margin-bottom: 20px; letter-spacing: .04em;
-      text-transform: uppercase; width: fit-content;
-    }
-    .pricing-header { margin-bottom: 20px; }
-    .pricing-price {
-      display: flex; align-items: flex-start; gap: 6px;
-      margin-bottom: 14px; justify-content: center;
-    }
-    .pricing-currency { font-size: 1rem; font-weight: 600; color: var(--sub); line-height: 1; padding-top: 6px; }
-    .pricing-amount { font-size: 2.8rem; font-weight: 800; color: var(--text); line-height: 1; }
-    .pricing-custom { font-size: 11px; font-weight: 500; color: var(--muted); line-height: 1.4; }
-    .pricing-name {
-      font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px;
-    }
-    .pricing-desc {
-      font-size: 13px; color: var(--sub); line-height: 1.6; margin-bottom: 0;
-    }
-    .pricing-divider {
-      border: none; border-top: 1px solid var(--border); margin: 20px 0;
-    }
-    .pricing-includes {
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px;
-    }
-    .pricing-list {
-      list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 28px; flex: 1;
-    }
-    .pricing-list li {
-      display: flex; align-items: flex-start; gap: 9px;
-      font-size: 13px; color: var(--text); line-height: 1.4;
-    }
-    .pricing-list li svg { flex-shrink: 0; color: var(--accent2); margin-top: 1px; }
-    .pricing-cta {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      background: var(--accent); color: #fff;
-      border-radius: var(--radius-sm); padding: 13px 24px;
-      font-size: 14px; font-weight: 700; text-decoration: none;
-      transition: background .2s, transform .2s;
-      box-shadow: 0 4px 20px rgba(99,102,241,.3);
-      width: 100%; text-align: center; margin-top: auto;
-    }
-    .pricing-cta:hover { background: var(--accent2); transform: translateY(-1px); }
-    .pricing-cta-outline {
-      background: transparent; color: var(--text);
-      border: 1px solid var(--border); box-shadow: none;
-    }
-    .pricing-cta-outline:hover { background: var(--accent-lt); border-color: var(--accent); }
-    .pricing-note {
-      text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px;
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      display: flex; justify-content: center; align-items: center;
-      padding: 28px 60px;
-      border-top: 1px solid var(--border);
-      font-size: 13px; color: var(--muted);
-      position: relative; z-index: 1;
-    }
-    footer a { color: var(--muted); text-decoration: none; transition: color .15s; }
-    footer a:hover { color: var(--text); }
-
-    /* ── HAMBURGER ── */
-    .nav-hamburger {
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
-      width: 40px; height: 40px;
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      padding: 8px 9px;
-      transition: border-color .15s;
-      flex-shrink: 0;
-    }
-    .nav-hamburger:hover { border-color: var(--accent2); }
-    .nav-hamburger span {
-      display: block; width: 100%; height: 2px;
-      background: var(--text); border-radius: 2px;
-      transition: transform .25s, opacity .25s;
-      transform-origin: center;
-    }
-    .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-    .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    /* ── MOBILE MENU ── */
-    .mobile-menu {
-      position: fixed; inset: 0;
-      background: var(--bg);
-      z-index: 98;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start;
-      gap: 4px; padding: 136px 24px 48px;
-      opacity: 0; pointer-events: none;
-      transform: translateY(-10px);
-      transition: opacity .25s, transform .25s;
-    }
-    .mobile-menu.open { opacity: 1; pointer-events: all; transform: translateY(0); }
-    .mobile-nav-link {
-      font-size: 28px; font-weight: 800;
-      color: var(--text); text-decoration: none;
-      padding: 18px 40px; border-radius: var(--radius-sm);
-      width: 100%; max-width: 340px; text-align: center;
-      transition: background .15s, color .15s;
-      letter-spacing: -.02em;
-    }
-    .mobile-nav-link:hover { background: var(--bg2); color: var(--accent2); }
-    .mobile-menu-divider {
-      width: 100%; max-width: 340px;
-      height: 1px; background: var(--border);
-      margin: 14px 0;
-    }
-    .mobile-lang-row {
-      display: flex; gap: 12px;
-      max-width: 340px; width: 100%;
-    }
-    .mobile-lang-btn {
-      flex: 1; display: flex;
-      align-items: center; justify-content: center; gap: 8px;
-      padding: 13px; border-radius: var(--radius-sm);
-      font-size: 14px; font-weight: 600;
-      color: var(--text); font-family: inherit;
-      background: none; border: 1px solid var(--border);
-      cursor: pointer; transition: background .15s, border-color .15s, color .15s;
-    }
-    .mobile-lang-btn:hover { border-color: var(--accent2); }
-    .mobile-lang-btn.active { border-color: var(--accent); color: var(--accent2); background: var(--accent-lt); }
-    .mobile-cta-link {
-      display: block;
-      background: var(--accent); color: #fff;
-      padding: 16px 40px; border-radius: var(--radius-sm);
-      font-size: 17px; font-weight: 700; text-decoration: none;
-      width: 100%; max-width: 340px; text-align: center;
-      margin-top: 14px;
-      box-shadow: 0 4px 20px rgba(99,102,241,.35);
-      transition: background .15s, transform .15s;
-    }
-    .mobile-cta-link:hover { background: var(--accent2); transform: translateY(-1px); }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
-      nav { padding: 0 24px; }
-      .hero  { padding: 100px 24px 60px; }
-      .section { padding: 72px 24px; }
-      .about-grid { grid-template-columns: 1fr; gap: 40px; }
-      .contact-box { padding: 40px 28px; flex-direction: column; }
-      footer { padding: 24px; flex-direction: column; gap: 8px; }
+      .bento { grid-template-columns: 1fr 1fr; }
+      .b-bio, .b-stack { grid-column: span 2; }
+      .b-loc, .b-now { grid-column: span 1; }
+      .project { grid-template-columns: 1fr; }
+      .project:nth-child(even) .p-media { order: 0; border-left: 0; }
+      .p-media, .project:nth-child(even) .p-media { border-right: 0; border-bottom: 1px solid var(--border); min-height: 220px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .certs { grid-template-columns: 1fr; }
     }
-    @media (max-width: 600px) {
-      .skill-cards { grid-template-columns: 1fr; }
-      .hero-stats { gap: 32px; }
-      .nav-links { display: none; }
-      .nav-cta { display: none; }
-      .nav-hamburger { display: flex; }
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column;
+        background: var(--bg); border-bottom: 1px solid var(--border); padding: 12px 20px;
+      }
+      .nav-links.open { display: flex; }
+      .menu-btn { display: inline-flex; }
+      .cmdk-btn .label { display: none; }
+      .hero { padding: 80px 0 60px; }
+      section { padding: 64px 0; }
+      .bento { grid-template-columns: 1fr; }
+      .b-bio, .b-loc, .b-now, .b-stack { grid-column: span 1; }
+      .tl-item { grid-template-columns: 1fr; gap: 0; }
+      .tl-date { padding: 0 0 8px; }
+      .skills { grid-template-columns: 1fr; }
+      .stat { padding: 16px; }
+      .stat-n { font-size: 1.35rem; }
+      .psr div { grid-template-columns: 1fr; gap: 2px; }
+      .p-body { padding: 24px; }
     }
   </style>
 </head>
 <body>
 
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-
-  <!-- NAV -->
   <nav>
-    <img src="LOGO.png" alt="CLabs" class="logo" />
-    <div class="nav-links">
-      <a href="#about" data-i18n="nav-about">Nosotros</a>
-      <a href="#projects" data-i18n="nav-projects">Proyectos</a>
-      <a href="#contact" data-i18n="nav-contact">Contacto</a>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div class="lang-dropdown" id="lang-dropdown">
-        <button class="lang-toggle" onclick="toggleLangDropdown()">
-          <img id="lang-flag" src="https://flagcdn.com/uy.svg" width="22" height="16" alt="Español" style="border-radius:3px;display:block;" />
-          <span class="lang-chevron">▾</span>
-        </button>
-        <div class="lang-menu" id="lang-menu">
-          <button data-lang="es" class="active" onclick="selectLang('es')">
-            <img src="https://flagcdn.com/uy.svg" width="20" height="14" alt="" style="border-radius:2px;flex-shrink:0;" /> Español
-          </button>
-          <button data-lang="en" onclick="selectLang('en')">
-            <img src="https://flagcdn.com/us.svg" width="20" height="14" alt="" style="border-radius:2px;flex-shrink:0;" /> English
-          </button>
-        </div>
+    <div class="wrap nav-inner">
+      <a href="#top" class="brand"><b>~/</b>osiris</a>
+      <div class="nav-links" id="nav-links">
+        <a href="#about" data-i18n="nav.about"></a>
+        <a href="#projects" data-i18n="nav.projects"></a>
+        <a href="#experience" data-i18n="nav.experience"></a>
+        <a href="#skills" data-i18n="nav.skills"></a>
+        <a href="#contact" data-i18n="nav.contact"></a>
       </div>
-      <a href="#contact" class="nav-cta" data-i18n="nav-cta">Hablemos →</a>
-      <button class="nav-hamburger" id="hamburger-btn" onclick="toggleMobileMenu()" aria-label="Menú">
-        <span></span><span></span><span></span>
-      </button>
+      <div class="nav-tools">
+        <button class="icon-btn cmdk-btn" id="cmdk-btn" aria-label="Command palette">
+          <span class="label" data-i18n="nav.search"></span><kbd id="cmdk-kbd">Ctrl K</kbd>
+        </button>
+        <button class="icon-btn" id="lang-btn" aria-label="Language">EN</button>
+        <button class="icon-btn" id="theme-btn" aria-label="Theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
     </div>
   </nav>
 
-  <!-- MOBILE MENU -->
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="#about" class="mobile-nav-link" data-i18n="nav-about" onclick="closeMobileMenu()">Nosotros</a>
-    <a href="#projects" class="mobile-nav-link" data-i18n="nav-projects" onclick="closeMobileMenu()">Proyectos</a>
-    <a href="#contact" class="mobile-nav-link" data-i18n="nav-contact" onclick="closeMobileMenu()">Contacto</a>
-    <div class="mobile-menu-divider"></div>
-    <div class="mobile-lang-row">
-      <button class="mobile-lang-btn active" id="mobile-lang-es" onclick="selectLang('es');updateMobileLang()">
-        <img src="https://flagcdn.com/uy.svg" width="20" height="14" alt="" style="border-radius:2px;"> Español
-      </button>
-      <button class="mobile-lang-btn" id="mobile-lang-en" onclick="selectLang('en');updateMobileLang()">
-        <img src="https://flagcdn.com/us.svg" width="20" height="14" alt="" style="border-radius:2px;"> English
-      </button>
-    </div>
-    <a href="#contact" class="mobile-cta-link" data-i18n="nav-cta" onclick="closeMobileMenu()">Hablemos →</a>
-  </div>
-
-  <!-- HERO -->
-  <div class="hero">
-    <div class="hero-badge">
-      <span class="badge-dot"></span>
-      <span data-i18n="badge">Disponible para proyectos</span>
-    </div>
-    <h1 id="hero-title">Desarrollo web y software <span class="accent-word">personalizado.</span></h1>
-    <p class="hero-desc" data-i18n="hero-desc">
-      Construimos sitios y aplicaciones a medida,
-      con foco en resultados, buen diseño y entrega rápida.
-    </p>
-    <div class="hero-cycling" id="hero-cycling">
-      <span class="hero-cycling-prefix" id="cycling-prefix">Si sos&nbsp;</span><span class="hero-cycling-swap" id="cycling-text">una empresa que busca mejorar sus ventas</span>
-    </div>
-    <div class="hero-actions">
-      <a href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" class="btn-primary" id="whatsapp-btn" data-i18n="btn-cta">Hablemos →</a>
-      <a href="#projects" class="btn-secondary" data-i18n="btn-projects">Ver proyectos →</a>
-    </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-n">5<span>+</span></div>
-        <div class="stat-l" data-i18n="stat-exp">Años de experiencia</div>
-      </div>
-      <div class="stat">
-        <div class="stat-n">100<span>%</span></div>
-        <div class="stat-l" data-i18n="stat-clients">Clientes satisfechos</div>
-      </div>
-      <div class="stat">
-        <div class="stat-n">1<span id="stat-week-span" style="font-size:1.1rem;color:var(--accent2);font-weight:700;"> semana</span></div>
-        <div class="stat-l" data-i18n="stat-delivery">Tiempo de entrega promedio</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRICING -->
-  <div class="section" id="pricing">
-    <div class="section-inner" style="text-align:center;">
-      <div class="section-label" data-i18n="price-label">Precios</div>
-      <h2 class="section-title" data-i18n-html="price-title" style="text-align:center;">Inversión clara<br/>y <span class="accent-word">accesible.</span></h2>
-      <p class="section-sub" data-i18n="price-sub">Sin sorpresas ni costos ocultos. Lo que ves es lo que pagás.</p>
-      <div class="pricing-wrap">
-
-        <!-- Card 1: Landing Page -->
-        <div class="pricing-card pricing-card-featured">
-          <div class="pricing-badge" data-i18n="price-badge">Más popular</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-amount">200</span>
-            </div>
-            <div class="pricing-name" data-i18n="price-name">Landing Page Profesional</div>
-            <div class="pricing-desc" data-i18n="price-desc">Diseño optimizado para conversión, entregado en 7 días.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-1">Diseño moderno y profesional</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-2">Responsive (mobile, tablet, desktop)</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-3">Formulario de contacto integrado</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-4">Optimización SEO básica</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-5">Google Analytics configurado</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="pi-6">Entrega en 7 días hábiles</span></li>
-          </ul>
-          <a class="pricing-cta" id="pricing-cta-btn" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Contratar →</a>
-          <p class="pricing-note" data-i18n="price-note">Sin compromiso · Respondemos en menos de 2 horas</p>
-        </div>
-
-        <!-- Card 2: Sitio Web Completo -->
-        <div class="pricing-card">
-          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
-            </div>
-            <div class="pricing-name" data-i18n="price2-name">Sitio Web Completo</div>
-            <div class="pricing-desc" data-i18n="price2-desc">Cotizado según alcance y complejidad del proyecto.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-1">Múltiples páginas y secciones</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-2">Panel de administración</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-3">Blog o catálogo de productos</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-4">Integración con redes sociales</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-5">SEO avanzado</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p2i-6">Soporte post-entrega</span></li>
-          </ul>
-          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn2" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
-          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
-        </div>
-
-        <!-- Card 3: Automatizaciones -->
-        <div class="pricing-card">
-          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
-            </div>
-            <div class="pricing-name" data-i18n="price3-name">Automatizaciones para Negocios</div>
-            <div class="pricing-desc" data-i18n="price3-desc">Eliminamos tareas repetitivas para que tu equipo se enfoque en lo que importa.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-1">Automatización de procesos internos</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-2">Integración entre herramientas</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-3">Notificaciones y alertas automáticas</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-4">Reportes y dashboards automáticos</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-5">Conexión con WhatsApp, email y más</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p3i-6">Soporte y ajustes continuos</span></li>
-          </ul>
-          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn3" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
-          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
-        </div>
-
-        <!-- Card 4: Chatbots -->
-        <div class="pricing-card">
-          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
-            </div>
-            <div class="pricing-name" data-i18n="price4-name">Chatbots</div>
-            <div class="pricing-desc" data-i18n="price4-desc">Atención automática para tus clientes las 24 horas del día.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-1">Respuestas automáticas a preguntas frecuentes</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-2">Integración con WhatsApp e Instagram</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-3">Captura de leads automática</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-4">Disponible 24/7 sin costo de personal</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-5">Personalizado con el tono de tu marca</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p4i-6">Reportes de conversaciones</span></li>
-          </ul>
-          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn4" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
-          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
-        </div>
-
-        <!-- Card 5: Soporte con IA -->
-        <div class="pricing-card">
-          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
-            </div>
-            <div class="pricing-name" data-i18n="price5-name">Soporte con IA</div>
-            <div class="pricing-desc" data-i18n="price5-desc">Sistemas de soporte inteligente que resuelven sin intervención humana.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-1">Agente virtual de soporte técnico</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-2">Escalado automático a humanos</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-3">Base de conocimiento integrada</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-4">Multicanal (web, WhatsApp, email)</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-5">Historial y seguimiento de tickets</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p5i-6">Dashboard de métricas de soporte</span></li>
-          </ul>
-          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn5" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
-          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
-        </div>
-
-        <!-- Card 6: Modelos Entrenados -->
-        <div class="pricing-card">
-          <div class="pricing-badge" style="visibility:hidden;">placeholder</div>
-          <div class="pricing-header">
-            <div class="pricing-price">
-              <span class="pricing-currency">USD</span>
-              <span class="pricing-custom" data-i18n-html="price-custom">(Variable según<br/>alcance del proyecto)</span>
-            </div>
-            <div class="pricing-name" data-i18n="price6-name">Modelos Entrenados</div>
-            <div class="pricing-desc" data-i18n="price6-desc">IA entrenada con la información de tu empresa para responder como tu negocio.</div>
-          </div>
-          <hr class="pricing-divider"/>
-          <div class="pricing-includes" data-i18n="price-includes">Incluye:</div>
-          <ul class="pricing-list">
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-1">Entrenamiento con tus documentos y datos</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-2">Respuestas específicas de tu negocio</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-3">Actualización continua del modelo</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-4">API propia para integrar donde quieras</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-5">Datos privados y seguros</span></li>
-            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="p6i-6">Soporte técnico incluido</span></li>
-          </ul>
-          <a class="pricing-cta pricing-cta-outline" id="pricing-cta-btn6" href="https://wa.me/598091401441?text=Hola%2C%20me%20gustar%C3%ADa%20consultar%20sobre%20un%20proyecto%20web." target="_blank" data-i18n="price-cta">Cotizar ahora →</a>
-          <p class="pricing-note" style="visibility:hidden;">placeholder</p>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- ABOUT -->
-  <div class="section about-bg" id="about">
-    <div class="section-inner">
-      <div class="about-grid">
-        <div class="about-left">
-          <div class="section-label" data-i18n="about-label">Sobre nosotros</div>
-          <h2 class="section-title" data-i18n-html="about-title">Código que resuelve<br/>problemas reales.</h2>
-          <div class="about-text">
-            <p data-i18n-html="about-p1">
-              Somos un equipo con base en <strong>Uruguay</strong>. Desde 2021
-              trabajamos con empresas, construyendo productos que usan
-              personas reales en equipos reales.
-            </p>
-            <p data-i18n="about-p2">
-              Nos importa el código que se entiende, las interfaces que responden
-              y las decisiones técnicas que tienen sentido seis meses después.
-            </p>
-            <p data-i18n="about-p3">
-              Disponibles para trabajo remoto, proyectos freelance
-              y colaboraciones a medida.
-            </p>
-          </div>
-        </div>
-        <div class="about-right">
-          <div class="about-values">
-            <div class="about-value-item">
-              <div class="about-value-title" data-i18n="val1-title">Diseño a medida</div>
-              <div class="about-value-desc" data-i18n="val1-desc">Cada proyecto es único. Sin plantillas, sin atajos.</div>
-            </div>
-            <div class="about-value-item">
-              <div class="about-value-title" data-i18n="val2-title">Entrega rápida</div>
-              <div class="about-value-desc" data-i18n="val2-desc">Sitios profesionales en plazos reales, sin vueltas.</div>
-            </div>
-            <div class="about-value-item">
-              <div class="about-value-title" data-i18n="val3-title">Fácil de usar</div>
-              <div class="about-value-desc" data-i18n="val3-desc">Interfaces que cualquier persona puede navegar sin ayuda.</div>
-            </div>
-            <div class="about-value-item">
-              <div class="about-value-title" data-i18n="val4-title">Responsive</div>
-              <div class="about-value-desc" data-i18n="val4-desc">Se ve bien en celular, tablet y computadora.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PROJECTS -->
-  <div class="section" id="projects">
-    <div class="section-inner">
-      <div class="section-label" data-i18n="proj-label">Proyectos</div>
-      <h2 class="section-title" data-i18n-html="proj-title">Proyectos realizados<br/>a medida.</h2>
-      <p class="section-sub" data-i18n="proj-sub">Sitios web construidos desde cero, adaptados a las necesidades de cada cliente.</p>
-      <div class="proj-grid">
-        <a class="proj-card" href="https://www.psicologajosefina.page/" target="_blank">
-          <div class="proj-preview">
-            <img
-              src="https://s.wordpress.com/mshots/v1/https%3A%2F%2Fwww.psicologajosefina.page%2F?w=800"
-              alt="Preview psicologajosefina.page"
-              loading="lazy"
-            />
-          </div>
-          <div class="proj-tags">
-            <span class="proj-tag" data-i18n="tag1">Presencia digital</span>
-            <span class="proj-tag" data-i18n="tag2">A medida</span>
-            <span class="proj-tag" data-i18n="tag3">Profesional</span>
-          </div>
-          <div class="proj-name">Lic. Josefina García da Rosa</div>
-          <div class="proj-desc" data-i18n="proj-desc">Sitio web profesional para psicóloga clínica en Maldonado, Uruguay. Diseño a medida, responsive y con secciones de servicios, sobre mí y contacto.</div>
-          <div class="proj-footer">
-            <span class="proj-link" data-i18n="proj-link">Ver sitio →</span>
-          </div>
+  <main id="top">
+    <!-- HERO -->
+    <header class="wrap hero">
+      <div class="status reveal"><span class="pulse"></span><span data-i18n="hero.status"></span></div>
+      <h1 class="reveal">
+        <span data-i18n="hero.hello"></span>
+        <span class="role"><span class="typed" id="typed"></span><span class="caret"></span></span>
+      </h1>
+      <p class="lead reveal" data-i18n="hero.lead"></p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-accent" id="cv-btn" href="#" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span data-i18n="hero.cv"></span>
         </a>
+        <a class="btn" href="#projects"><span data-i18n="hero.work"></span> →</a>
       </div>
-    </div>
-  </div>
+      <div class="socials reveal" data-socials></div>
+      <div class="stats reveal" id="stats"></div>
+    </header>
 
-  <!-- CONTACT -->
-  <div class="section" id="contact">
-    <div class="section-inner">
-      <div class="contact-box">
-        <div class="contact-left">
-          <h2 data-i18n-html="contact-title">¿Tenés un proyecto<br/>en <span>mente?</span></h2>
-          <p data-i18n="contact-sub">Abiertos a proyectos freelance, trabajo remoto y colaboraciones. Hablemos sin compromiso.</p>
+    <!-- SOBRE MÍ -->
+    <section id="about">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="sec-num">01</span><h2 class="sec-title" data-i18n="about.title"></h2><span class="sec-line"></span></div>
+        <div class="bento">
+          <div class="card b-bio reveal">
+            <div class="bio-top">
+              <div class="avatar" id="avatar">OF</div>
+              <div><div class="bio-name" data-c="name"></div><div class="bio-role" data-i18n="about.role"></div></div>
+            </div>
+            <div id="bio"></div>
+          </div>
+          <div class="card b-loc reveal">
+            <div class="card-label" data-i18n="about.local"></div>
+            <div class="clock mono" id="clock">--:--</div>
+            <div class="clock-sub" data-i18n="about.location"></div>
+          </div>
+          <div class="card b-now reveal">
+            <div class="card-label" data-i18n="about.now"></div>
+            <ul class="now-list" id="now"></ul>
+          </div>
+          <div class="card b-stack reveal">
+            <div class="marquee" id="marquee"></div>
+          </div>
         </div>
-        <div class="contact-right">
-          <a class="c-btn c-btn-accent" href="mailto:olabspde@gmail.com">
-            <svg class="c-btn-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <div>
-              <div class="c-btn-text" data-i18n="contact-email">Escribinos un email</div>
-              <div class="c-btn-sub">olabspde@gmail.com</div>
-            </div>
-          </a>
-          <a class="c-btn" id="whatsapp-contact-btn" href="https://wa.me/598091401441?text=" target="_blank">
-            <svg class="c-btn-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-            <div>
-              <div class="c-btn-text" data-i18n="contact-whatsapp">Escribinos por WhatsApp</div>
-              <div class="c-btn-sub">+598 091 401 441</div>
-            </div>
+      </div>
+    </section>
+
+    <!-- PROYECTOS -->
+    <section id="projects">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="sec-num">02</span><h2 class="sec-title" data-i18n="projects.title"></h2><span class="sec-line"></span></div>
+        <div class="projects" id="project-list"></div>
+        <div class="nda reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <p data-i18n="projects.nda"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCIA -->
+    <section id="experience">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="sec-num">03</span><h2 class="sec-title" data-i18n="exp.title"></h2><span class="sec-line"></span></div>
+        <div class="timeline" id="timeline"></div>
+        <div class="sub-head reveal" data-i18n="exp.certs"></div>
+        <div class="certs" id="certs"></div>
+        <div class="cv-row reveal">
+          <a class="btn" id="cv-btn-2" href="#" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span data-i18n="exp.cv"></span>
           </a>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="sec-num">04</span><h2 class="sec-title" data-i18n="skills.title"></h2><span class="sec-line"></span></div>
+        <div class="skills" id="skill-list"></div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contact">
+      <div class="wrap">
+        <div class="card contact reveal">
+          <h2 data-i18n-html="contact.title"></h2>
+          <p data-i18n="contact.sub"></p>
+          <button class="email-copy" id="email-copy">
+            <span data-c="email"></span><span class="tag" data-i18n="contact.copy"></span>
+          </button>
+          <div class="socials" data-socials></div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <span data-i18n="footer">© 2026 OLabs. Todos los derechos reservados.</span>
+    <div class="wrap foot">
+      <span>© <span id="year"></span> <span data-c="name"></span></span>
+      <span data-i18n="footer.built"></span>
+    </div>
   </footer>
 
+  <div class="cmdk-overlay" id="cmdk-overlay">
+    <div class="cmdk" role="dialog" aria-modal="true">
+      <input id="cmdk-input" autocomplete="off" />
+      <ul id="cmdk-list"></ul>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
   <script>
-    /* ── LENIS SMOOTH SCROLL ── */
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    });
-    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
+  /* =====================================================================
+     CONTENIDO — editá todo desde acá.
+     Lo que tiene todo: true se marca con borde naranja en la página
+     hasta que lo reemplaces con tus datos reales (y le saques el todo).
+     ===================================================================== */
+  const CONTENT = {
+    name: 'Osiris Fernández',
+    email: 'osirisfernandez1999@gmail.com',
+    cv: { es: 'cv-osiris-fernandez.pdf', en: '' },   // en vacío = usa el de español
+    photo: '',                            // ← ej: 'foto.jpg'; vacío = iniciales
+    timezone: 'America/Montevideo',
+    socials: {
+      github:   'https://github.com/OsirisFer',
+      linkedin: 'https://www.linkedin.com/in/osiris-fern%C3%A1ndez-515095217/',
+    },
 
-    // Connect Lenis to GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(time => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
+    roles: {
+      es: ['Desarrollador de software.', 'Tecnólogo en Informática.'],
+      en: ['Software developer.', 'IT Technologist.'],
+    },
 
-    /* ── GSAP REGISTER ── */
-    gsap.registerPlugin(ScrollTrigger);
+    // Números reales del CV
+    stats: [
+      { n: '~4', es: 'años de experiencia profesional', en: 'years of professional experience' },
+      { n: '40+', es: 'automatizaciones en producción', en: 'automations in production' },
+      { n: '3', es: 'certificaciones (Meta, IBM, Anthropic)', en: 'certifications (Meta, IBM, Anthropic)' },
+      { n: 'C2', es: 'inglés (Cambridge CPE)', en: 'English (Cambridge CPE)' },
+    ],
 
-    /* ── HERO CHAR STAGGER ── */
-    const titleEl = document.getElementById('hero-title');
+    bio: {
+      es: [
+        'Soy desarrollador de software y <strong>Tecnólogo en Informática</strong> en <strong>Maldonado, Uruguay</strong>. Trabajé con Java, JavaScript, TypeScript, Python y C#, y me adapto rápido al stack de cada equipo.',
+        'Hace casi 4 años desarrollo para clientes de EE.UU.: construyo APIs REST, integro sistemas externos y bases de datos, automatizo procesos de negocio y relevo requerimientos directamente con los clientes, en inglés.',
+        'Uso asistentes de IA como Claude Code y Cursor para acelerar el desarrollo, siempre revisando y validando el código que generan. Estudio Ingeniería en Computación en la UdelaR y sigo aprendiendo con proyectos propios.',
+      ],
+      en: [
+        'I\'m a software developer and <strong>IT Technologist</strong> based in <strong>Maldonado, Uruguay</strong>. I\'ve worked with Java, JavaScript, TypeScript, Python and C#, and I adapt quickly to each team\'s stack.',
+        'For almost 4 years I\'ve built software for U.S. clients: REST APIs, integrations with external systems and databases, and business process automation, gathering requirements directly with clients in English.',
+        'I use AI assistants like Claude Code and Cursor to speed up development, always reviewing and validating the code they generate. I\'m studying Computer Engineering at UdelaR and keep learning through my own projects.',
+      ],
+    },
 
-    // Split into char spans, wrapping each word so lines only break between whole words
-    function makeWordSpans(text, color) {
-      const frag = document.createDocumentFragment();
-      text.split(' ').forEach((word, wi, arr) => {
-        if (word.length > 0) {
-          const wordWrap = document.createElement('span');
-          wordWrap.style.cssText = 'display:inline-block;white-space:nowrap;';
-          word.split('').forEach(ch => {
-            const s = document.createElement('span');
-            s.className = 'char';
-            if (color) s.style.color = color;
-            s.textContent = ch;
-            wordWrap.appendChild(s);
-          });
-          frag.appendChild(wordWrap);
-        }
-        if (wi < arr.length - 1) {
-          const sp = document.createElement('span');
-          sp.className = 'char-space';
-          frag.appendChild(sp);
-        }
-      });
-      return frag;
-    }
+    now: {
+      es: [['▸', 'Estudiando Ingeniería en Computación (UdelaR)'], ['▸', 'Construyendo un orquestador de pagos en Java'], ['▸', 'Buscando mi próximo rol como developer']],
+      en: [['▸', 'Studying Computer Engineering (UdelaR)'], ['▸', 'Building a payment orchestrator in Java'], ['▸', 'Looking for my next developer role']],
+    },
 
-    function splitChars(el) {
-      Array.from(el.childNodes).forEach(node => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          el.replaceChild(makeWordSpans(node.textContent), node);
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          const inner = node;
-          const text = inner.textContent;
-          inner.innerHTML = '';
-          inner.appendChild(makeWordSpans(text, 'var(--accent2)'));
-        }
-      });
-    }
-    splitChars(titleEl);
-
-    // Animate chars in
-    gsap.from(titleEl.querySelectorAll('.char'), {
-      opacity: 0,
-      y: 60,
-      rotateZ: 8,
-      duration: .7,
-      ease: 'power3.out',
-      stagger: .025,
-      delay: .3,
-    });
-
-    gsap.from('.hero-badge',  { opacity: 0, y: -20, duration: .6, delay: .1,  ease: 'power2.out' });
-    gsap.to('.hero-desc',     { opacity: 1, duration: .7, delay: .9,  ease: 'power2.out' });
-    gsap.to('#hero-cycling',  { opacity: 1, duration: .7, delay: 1.1, ease: 'power2.out' });
-    gsap.to('.hero-actions',  { opacity: 1, duration: .7, delay: 1.3, ease: 'power2.out' });
-    gsap.to('.hero-stats',    { opacity: 1, duration: .7, delay: 1.5, ease: 'power2.out' });
-
-    /* ── CYCLING TEXT ── */
-    const cyclingPhrases = [
-      'una empresa que busca mejorar sus ventas',
-      'un profesional que quiere más clientes',
-      'un negocio sin presencia online todavía',
-      'una marca que quiere verse profesional',
-      'alguien con una idea y sin sitio web',
-      'un emprendedor listo para el salto digital',
-    ];
-    let cyclingIdx = 0;
-    const cyclingEl = document.getElementById('cycling-text');
-
-    // Fix swap width to longest phrase so the prefix never moves
-    document.fonts.ready.then(() => {
-      const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;font-weight:700;font-size:17px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap;';
-      document.body.appendChild(probe);
-      const maxW = Math.max(...cyclingPhrases.map(p => { probe.textContent = p; return probe.offsetWidth; }));
-      document.body.removeChild(probe);
-      cyclingEl.style.minWidth = maxW + 'px';
-    });
-
-
-    /* ── SKILL CARDS STAGGER ON SCROLL ── */
-    gsap.to('.about-value-item', {
-      opacity: 1,
-      y: 0,
-      duration: .6,
-      ease: 'power2.out',
-      stagger: .08,
-      scrollTrigger: {
-        trigger: '.about-values',
-        start: 'top 80%',
-      }
-    });
-
-    /* ── PROJECT CARDS ON SCROLL ── */
-    gsap.to('.proj-card', {
-      opacity: 1,
-      y: 0,
-      duration: .7,
-      ease: 'power2.out',
-      stagger: .12,
-      scrollTrigger: {
-        trigger: '.proj-grid',
-        start: 'top 80%',
-      }
-    });
-
-    /* ── CONTACT BOX ON SCROLL ── */
-    gsap.to('.contact-box', {
-      opacity: 1,
-      y: 0,
-      duration: .8,
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: '.contact-box',
-        start: 'top 80%',
-      }
-    });
-
-    /* ── SECTION TITLES ── */
-    gsap.utils.toArray('.section-title').forEach(el => {
-      gsap.from(el, {
-        opacity: 0,
-        y: 30,
-        duration: .7,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 85%' }
-      });
-    });
-
-    /* ── I18N ── */
-    const translations = {
-      es: {
-        'nav-about':       'Nosotros',
-        'nav-projects':    'Proyectos',
-        'nav-contact':     'Contacto',
-        'nav-cta':         'Hablemos →',
-        'badge':           'Disponibles para proyectos',
-        'hero-desc':       'Construimos sitios y aplicaciones a medida, con foco en resultados, buen diseño y entrega rápida.',
-        'btn-cta':         'Hablemos →',
-        'btn-projects':    'Ver proyectos →',
-        'stat-exp':        'Años de experiencia',
-        'stat-clients':    'Clientes satisfechos',
-        'stat-delivery':   'Tiempo de entrega promedio',
-        'stat-week':       ' semana',
-        'about-label':     'Sobre nosotros',
-        'about-title':     'Código que resuelve<br/>problemas reales.',
-        'about-p1':        'Somos un equipo con base en <strong>Uruguay</strong>. Desde 2021 trabajamos con empresas, construyendo productos que usan personas reales en equipos reales.',
-        'about-p2':        'Nos importa el código que se entiende, las interfaces que responden y las decisiones técnicas que tienen sentido seis meses después.',
-        'about-p3':        'Disponibles para trabajo remoto, proyectos freelance y colaboraciones a medida.',
-        'val1-title':      'Diseño a medida',
-        'val1-desc':       'Cada proyecto es único. Sin plantillas, sin atajos.',
-        'val2-title':      'Entrega rápida',
-        'val2-desc':       'Sitios profesionales en plazos reales, sin vueltas.',
-        'val3-title':      'Fácil de usar',
-        'val3-desc':       'Interfaces que cualquier persona puede navegar sin ayuda.',
-        'val4-title':      'Responsive',
-        'val4-desc':       'Se ve bien en celular, tablet y computadora.',
-        'proj-label':      'Proyectos',
-        'proj-title':      'Proyectos realizados<br/>a medida.',
-        'proj-sub':        'Sitios web construidos desde cero, adaptados a las necesidades de cada cliente.',
-        'tag1':            'Presencia digital',
-        'tag2':            'A medida',
-        'tag3':            'Profesional',
-        'proj-desc':       'Sitio web profesional para psicóloga clínica en Maldonado, Uruguay. Diseño a medida, responsive y con secciones de servicios, sobre mí y contacto.',
-        'proj-link':       'Ver sitio →',
-        'price-label':     'Precios',
-        'price-title':     'Inversión clara<br/>y <span class="accent-word">accesible.</span>',
-        'price-sub':       'Sin sorpresas ni costos ocultos. Lo que ves es lo que pagás.',
-        'price-badge':     'Más popular',
-        'price-custom':    '(Variable según alcance del proyecto)',
-        'price-name':      'Landing Page Profesional',
-        'price-desc':      'Diseño optimizado para conversión, entregado en 7 días.',
-        'price-includes':  'Incluye:',
-        'pi-1':            'Diseño moderno y profesional',
-        'pi-2':            'Responsive (mobile, tablet, desktop)',
-        'pi-3':            'Formulario de contacto integrado',
-        'pi-4':            'Optimización SEO básica',
-        'pi-5':            'Google Analytics configurado',
-        'pi-6':            'Entrega en 7 días hábiles',
-        'price2-name':     'Sitio Web Completo',
-        'price2-desc':     'Cotizado según alcance y complejidad del proyecto.',
-        'p2i-1':           'Múltiples páginas y secciones',
-        'p2i-2':           'Panel de administración',
-        'p2i-3':           'Blog o catálogo de productos',
-        'p2i-4':           'Integración con redes sociales',
-        'p2i-5':           'SEO avanzado',
-        'p2i-6':           'Soporte post-entrega',
-        'price3-name':     'Automatizaciones para Negocios',
-        'price3-desc':     'Eliminamos tareas repetitivas para que tu equipo se enfoque en lo que importa.',
-        'p3i-1':           'Automatización de procesos internos',
-        'p3i-2':           'Integración entre herramientas',
-        'p3i-3':           'Notificaciones y alertas automáticas',
-        'p3i-4':           'Reportes y dashboards automáticos',
-        'p3i-5':           'Conexión con WhatsApp, email y más',
-        'p3i-6':           'Soporte y ajustes continuos',
-        'price4-name':     'Chatbots',
-        'price4-desc':     'Atención automática para tus clientes las 24 horas del día.',
-        'p4i-1':           'Respuestas automáticas a preguntas frecuentes',
-        'p4i-2':           'Integración con WhatsApp e Instagram',
-        'p4i-3':           'Captura de leads automática',
-        'p4i-4':           'Disponible 24/7 sin costo de personal',
-        'p4i-5':           'Personalizado con el tono de tu marca',
-        'p4i-6':           'Reportes de conversaciones',
-        'price5-name':     'Soporte con IA',
-        'price5-desc':     'Sistemas de soporte inteligente que resuelven sin intervención humana.',
-        'p5i-1':           'Agente virtual de soporte técnico',
-        'p5i-2':           'Escalado automático a humanos',
-        'p5i-3':           'Base de conocimiento integrada',
-        'p5i-4':           'Multicanal (web, WhatsApp, email)',
-        'p5i-5':           'Historial y seguimiento de tickets',
-        'p5i-6':           'Dashboard de métricas de soporte',
-        'price6-name':     'Modelos Entrenados',
-        'price6-desc':     'IA entrenada con la información de tu empresa para responder como tu negocio.',
-        'p6i-1':           'Entrenamiento con tus documentos y datos',
-        'p6i-2':           'Respuestas específicas de tu negocio',
-        'p6i-3':           'Actualización continua del modelo',
-        'p6i-4':           'API propia para integrar donde quieras',
-        'p6i-5':           'Datos privados y seguros',
-        'p6i-6':           'Soporte técnico incluido',
-        'price-cta':       'Cotizar ahora →',
-        'price-note':      'Sin compromiso · Respondemos en menos de 2 horas',
-        'contact-title':   '¿Tenés un proyecto<br/>en <span>mente?</span>',
-        'contact-sub':     'Abiertos a proyectos freelance, trabajo remoto y colaboraciones. Hablemos sin compromiso.',
-        'contact-email':   'Escribinos un email',
-        'contact-whatsapp':'Escribinos por WhatsApp',
-        'footer':          '© 2026 OLabs. Todos los derechos reservados.',
-        'whatsapp-msg':    'Hola, me gustaría consultar sobre un proyecto web.',
+    // Proyectos: formato Problema → Solución → Resultado (lo que más miran los reclutadores)
+    projects: [
+      {
+        title: 'Lic. Josefina García da Rosa',
+        year: '2025',
+        kind: { es: 'Cliente · Freelance', en: 'Client · Freelance' },
+        image: 'https://s.wordpress.com/mshots/v1/https%3A%2F%2Fwww.psicologajosefina.page%2F?w=1000',
+        problem:  { es: 'Una psicóloga clínica en Maldonado no tenía presencia online y coordinaba los turnos a mano.', en: 'A clinical psychologist in Maldonado had no online presence and scheduled appointments by hand.' },
+        solution: { es: 'Sitio a medida y responsive con servicios, perfil profesional y reserva de turnos.', en: 'Custom responsive site with services, professional profile and appointment booking.' },
+        result:   { es: 'Presencia profesional en buscadores y turnos que llegan solos.', en: 'A professional search presence and appointments that come in on their own.' },
+        stack: ['Next.js', 'React', 'JavaScript', 'Vercel'],
+        demo: 'https://www.psicologajosefina.page/',
+        code: 'https://github.com/OsirisFer/Jose-Website',
       },
-      en: {
-        'nav-about':       'Us',
-        'nav-projects':    'Projects',
-        'nav-contact':     'Contact',
-        'nav-cta':         "Let's talk →",
-        'badge':           'Available for projects',
-        'hero-desc':       'We build custom websites and applications, focused on results, great design and fast delivery.',
-        'btn-cta':         "Let's talk →",
-        'btn-projects':    'See projects →',
-        'stat-exp':        'Years of experience',
-        'stat-clients':    'Satisfied clients',
-        'stat-delivery':   'Average delivery time',
-        'stat-week':       ' week',
-        'about-label':     'About us',
-        'about-title':     'Code that solves<br/>real problems.',
-        'about-p1':        'We\'re a team based in <strong>Uruguay</strong>. Since 2021 we\'ve worked with businesses, building products used by real people in real teams.',
-        'about-p2':        'We care about code that makes sense, interfaces that respond, and technical decisions that still hold up six months later.',
-        'about-p3':        'Available for remote work, freelance projects and custom collaborations.',
-        'val1-title':      'Custom design',
-        'val1-desc':       'Every project is unique. No templates, no shortcuts.',
-        'val2-title':      'Fast delivery',
-        'val2-desc':       'Professional sites in real timeframes, no runaround.',
-        'val3-title':      'Easy to use',
-        'val3-desc':       'Interfaces anyone can navigate without help.',
-        'val4-title':      'Responsive',
-        'val4-desc':       'Looks great on mobile, tablet and desktop.',
-        'proj-label':      'Projects',
-        'proj-title':      'Custom projects<br/>delivered.',
-        'proj-sub':        'Websites built from scratch, tailored to each client\'s needs.',
-        'tag1':            'Digital presence',
-        'tag2':            'Custom',
-        'tag3':            'Professional',
-        'proj-desc':       'Professional website for a clinical psychologist in Maldonado, Uruguay. Custom design, responsive, with services, about and contact sections.',
-        'proj-link':       'Visit site →',
-        'price-label':     'Pricing',
-        'price-title':     'Clear &amp; accessible<br/><span class="accent-word">investment.</span>',
-        'price-sub':       'No surprises, no hidden costs. What you see is what you pay.',
-        'price-badge':     'Most popular',
-        'price-custom':    '(Variable based on<br/>project scope)',
-        'price-name':      'Professional Landing Page',
-        'price-desc':      'Conversion-optimized design, delivered in 7 days.',
-        'price-includes':  'Includes:',
-        'pi-1':            'Modern and professional design',
-        'pi-2':            'Responsive (mobile, tablet, desktop)',
-        'pi-3':            'Integrated contact form',
-        'pi-4':            'Basic SEO optimization',
-        'pi-5':            'Google Analytics configured',
-        'pi-6':            'Delivered in 7 business days',
-        'price2-name':     'Full Website',
-        'price2-desc':     'Quoted based on project scope and complexity.',
-        'p2i-1':           'Multiple pages and sections',
-        'p2i-2':           'Admin panel',
-        'p2i-3':           'Blog or product catalog',
-        'p2i-4':           'Social media integration',
-        'p2i-5':           'Advanced SEO',
-        'p2i-6':           'Post-delivery support',
-        'price3-name':     'Business Automations',
-        'price3-desc':     'We eliminate repetitive tasks so your team can focus on what matters.',
-        'p3i-1':           'Internal process automation',
-        'p3i-2':           'Tool and platform integrations',
-        'p3i-3':           'Automatic notifications and alerts',
-        'p3i-4':           'Automated reports and dashboards',
-        'p3i-5':           'WhatsApp, email and more connections',
-        'p3i-6':           'Ongoing support and adjustments',
-        'price4-name':     'Chatbots',
-        'price4-desc':     'Automated customer service available 24 hours a day.',
-        'p4i-1':           'Automatic answers to common questions',
-        'p4i-2':           'WhatsApp and Instagram integration',
-        'p4i-3':           'Automatic lead capture',
-        'p4i-4':           '24/7 availability at no staffing cost',
-        'p4i-5':           'Customized with your brand voice',
-        'p4i-6':           'Conversation reports',
-        'price5-name':     'AI Support',
-        'price5-desc':     'Intelligent support systems that resolve issues without human intervention.',
-        'p5i-1':           'Virtual technical support agent',
-        'p5i-2':           'Automatic escalation to humans',
-        'p5i-3':           'Integrated knowledge base',
-        'p5i-4':           'Multichannel (web, WhatsApp, email)',
-        'p5i-5':           'Ticket history and tracking',
-        'p5i-6':           'Support metrics dashboard',
-        'price6-name':     'Trained AI Models',
-        'price6-desc':     'AI trained on your company\'s data to respond like your business.',
-        'p6i-1':           'Training with your documents and data',
-        'p6i-2':           'Answers specific to your business',
-        'p6i-3':           'Continuous model updates',
-        'p6i-4':           'Custom API to integrate anywhere',
-        'p6i-5':           'Private and secure data',
-        'p6i-6':           'Technical support included',
-        'price-cta':       'Hire us →',
-        'price-note':      'No commitment · We reply in under 2 hours',
-        'contact-title':   'Got a project<br/>in <span>mind?</span>',
-        'contact-sub':     'Open to freelance projects, remote work and collaborations. No strings attached.',
-        'contact-email':   'Send us an email',
-        'contact-whatsapp':'Message us on WhatsApp',
-        'footer':          '© 2026 OLabs. All rights reserved.',
-        'whatsapp-msg':    "Hi, I'd like to inquire about a web project.",
-      }
-    };
+    ],
 
-    const cyclingPhrasesES = [
-      'una empresa que busca mejorar sus ventas',
-      'un profesional que quiere más clientes',
-      'un negocio sin presencia online todavía',
-      'una marca que quiere verse profesional',
-      'alguien con una idea y sin sitio web',
-      'un emprendedor listo para el salto digital',
-    ];
-    const cyclingPhrasesEN = [
-      'a business looking to grow your sales',
-      'a professional who wants more clients',
-      'a business with no online presence yet',
-      'a brand that wants to look professional',
-      'someone with an idea and no website yet',
-      'an entrepreneur ready for the digital leap',
-    ];
+    experience: [
+      {
+        date: 'Nov 2024 — Oct 2025',
+        dateEn: 'Nov 2024 — Oct 2025',
+        role: { es: 'Desarrollador / Consultor Técnico', en: 'Developer / Technical Consultant' },
+        org: 'Hood River Consulting',
+        desc: {
+          es: ['Desarrollé más de 40 scripts en JavaScript para automatizar procesos de 4 clientes de EE.UU. y Uruguay, con deploy versionado en Git.',
+               'Construí desde cero un sistema de liquidación de sueldos que redujo el proceso de 3 días a unas 2 horas.',
+               'Integré la API REST de Flexport con OAuth 2.0 para sincronizar fechas de llegada en órdenes de compra.',
+               'Relevé requerimientos directamente con los clientes y automaticé facturación, comisiones y renovaciones.'],
+          en: ['Wrote 40+ JavaScript scripts automating business processes for 4 clients in the U.S. and Uruguay, with Git-based deployments.',
+               'Built a payroll system from scratch that cut the process from 3 days to about 2 hours.',
+               'Integrated Flexport\'s REST API with OAuth 2.0 to sync arrival dates on purchase orders.',
+               'Gathered requirements directly with clients and automated invoicing, commissions and renewals.'],
+        },
+        stack: ['JavaScript', 'SQL', 'REST APIs', 'OAuth 2.0', 'Git'],
+      },
+      {
+        date: 'Feb 2022 — Oct 2024',
+        dateEn: 'Feb 2022 — Oct 2024',
+        role: { es: 'Desarrollador de Software', en: 'Software Developer' },
+        org: 'Tata Consultancy Services',
+        desc: {
+          es: ['Desarrollé servicios backend en Java con Spring Boot, APIs REST y JPA/Hibernate, con tests en JUnit.',
+               'Trabajé para clientes de EE.UU. como CoreLogic y MetLife, en equipos Scrum de habla inglesa.',
+               'Integré sistemas externos por API REST y programé lógica de negocio en el CRM de los clientes.'],
+          en: ['Built Java backend services with Spring Boot, REST APIs and JPA/Hibernate, tested with JUnit.',
+               'Worked for U.S. clients such as CoreLogic and MetLife, in English-speaking Scrum teams.',
+               'Integrated external systems through REST APIs and wrote business logic on the clients\' CRM.'],
+        },
+        stack: ['Java', 'Spring Boot', 'JPA/Hibernate', 'JUnit', 'REST APIs'],
+      },
+      {
+        date: '2025 — Hoy',
+        dateEn: '2025 — Present',
+        role: { es: 'Ingeniería en Computación', en: 'Computer Engineering' },
+        org: 'Facultad de Ingeniería · Universidad de la República',
+        orgEn: 'School of Engineering · Universidad de la República',
+        desc: { es: [], en: [] },
+        stack: [],
+      },
+      {
+        date: '2019 — 2023',
+        dateEn: '2019 — 2023',
+        role: { es: 'Tecnólogo en Informática', en: 'IT Technologist degree' },
+        org: 'UTEC · Universidad Tecnológica',
+        desc: { es: [], en: [] },
+        stack: [],
+      },
+    ],
 
-    let currentLang = 'es';
+    certs: [
+      { name: 'Meta Back-End Developer Professional Certificate', org: 'Coursera', date: { es: 'Ene 2026', en: 'Jan 2026' } },
+      { name: 'Claude Code in Action', org: 'Anthropic', date: { es: 'Mar 2026', en: 'Mar 2026' } },
+      { name: 'IBM Data Science Professional Certificate', org: 'Coursera', date: { es: 'May 2024', en: 'May 2024' } },
+    ],
 
-    function setLang(lang) {
-      const t = translations[lang];
-      // text nodes
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        if (t[el.dataset.i18n] !== undefined) el.textContent = t[el.dataset.i18n];
-      });
-      // html nodes
-      document.querySelectorAll('[data-i18n-html]').forEach(el => {
-        if (t[el.dataset.i18nHtml] !== undefined) el.innerHTML = t[el.dataset.i18nHtml];
-      });
-      // stat week span
-      document.getElementById('stat-week-span').textContent = t['stat-week'];
-      // cycling prefix
-      document.getElementById('cycling-prefix').textContent = lang === 'es' ? 'Si sos\u00a0' : "If you're\u00a0";
-      // cycling phrases
-      const phrases = lang === 'es' ? cyclingPhrasesES : cyclingPhrasesEN;
-      cyclingEl.textContent = phrases[cyclingIdx % phrases.length];
-      // recalculate min-width for new phrases
-      const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;font-weight:700;font-size:17px;font-family:"Plus Jakarta Sans",system-ui,sans-serif;white-space:nowrap;';
-      document.body.appendChild(probe);
-      const maxW = Math.max(...phrases.map(p => { probe.textContent = p; return probe.offsetWidth; }));
-      document.body.removeChild(probe);
-      cyclingEl.style.minWidth = maxW + 'px';
-      // hero title
-      const titles = {
-        es: 'Desarrollo web y software <span class="accent-word">personalizado.</span>',
-        en: 'Custom web & software <span class="accent-word">development.</span>',
-      };
-      titleEl.innerHTML = titles[lang];
-      // WhatsApp pre-filled message
-      const waUrl = 'https://wa.me/598091401441?text=' + encodeURIComponent(t['whatsapp-msg']);
-      document.getElementById('whatsapp-btn').href = waUrl;
-      document.getElementById('whatsapp-contact-btn').href = waUrl;
-      document.getElementById('pricing-cta-btn').href = waUrl;
-      document.getElementById('pricing-cta-btn2').href = waUrl;
-      document.getElementById('pricing-cta-btn3').href = waUrl;
-      document.getElementById('pricing-cta-btn4').href = waUrl;
-      document.getElementById('pricing-cta-btn5').href = waUrl;
-      document.getElementById('pricing-cta-btn6').href = waUrl;
-      // html lang attribute
-      document.documentElement.lang = lang;
-    }
+    skills: [
+      { title: { es: 'Lenguajes', en: 'Languages' }, items: ['Java', 'C#', 'Python', 'TypeScript', 'JavaScript', 'SQL'] },
+      { title: { es: 'Frameworks', en: 'Frameworks' }, items: ['Spring Boot', '.NET Core', 'FastAPI', 'Django', 'React', 'Next.js'] },
+      { title: { es: 'APIs e integración', en: 'APIs & integration' }, items: ['APIs REST', 'JSON', 'OAuth 2.0', 'Servicios externos', 'Postman'] },
+      { title: { es: 'Bases de datos', en: 'Databases' }, items: ['PostgreSQL', 'MySQL', 'SQLite', 'Modelado de datos', 'JPA/Hibernate', 'SQLAlchemy'] },
+      { title: { es: 'Buenas prácticas y calidad', en: 'Practices & quality' }, items: ['POO', 'SOLID', 'Código limpio', 'Patrones de diseño', 'Tests unitarios (JUnit)', 'Revisión de código'] },
+      { title: { es: 'Herramientas', en: 'Tools' }, items: ['Git', 'GitHub', 'Docker', 'Jira', 'Azure DevOps', 'Vercel'] },
+      { title: { es: 'IA aplicada al desarrollo', en: 'AI-assisted development' }, items: ['Claude Code', 'Cursor', 'Integración de LLMs', 'Validación de código generado'] },
+      { title: { es: 'Idiomas', en: 'Spoken languages' }, items: { es: ['Español · nativo', 'Inglés · C2 (Cambridge CPE)', 'Portugués · intermedio'], en: ['Spanish · native', 'English · C2 (Cambridge CPE)', 'Portuguese · intermediate'] }, noMarquee: true },
+    ],
+  };
 
-    function toggleLangDropdown() {
-      document.getElementById('lang-menu').classList.toggle('open');
-    }
-    function selectLang(lang) {
-      document.getElementById('lang-menu').classList.remove('open');
-      if (lang === currentLang) return;
-      currentLang = lang;
-      setLang(lang);
-      const flagEl = document.getElementById('lang-flag');
-      flagEl.src = lang === 'es' ? 'https://flagcdn.com/uy.svg' : 'https://flagcdn.com/us.svg';
-      flagEl.alt = lang === 'es' ? 'Español' : 'English';
-      document.querySelectorAll('.lang-menu button').forEach(b => {
-        b.classList.toggle('active', b.dataset.lang === lang);
-      });
-    }
-    /* ── MOBILE MENU ── */
-    function toggleMobileMenu() {
-      const menu = document.getElementById('mobile-menu');
-      const btn  = document.getElementById('hamburger-btn');
-      const isOpen = menu.classList.toggle('open');
-      btn.classList.toggle('open', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    }
-    function closeMobileMenu() {
-      document.getElementById('mobile-menu').classList.remove('open');
-      document.getElementById('hamburger-btn').classList.remove('open');
-      document.body.style.overflow = '';
-    }
-    function updateMobileLang() {
-      document.getElementById('mobile-lang-es').classList.toggle('active', currentLang === 'es');
-      document.getElementById('mobile-lang-en').classList.toggle('active', currentLang === 'en');
-    }
+  /* Textos de interfaz */
+  const UI = {
+    es: {
+      'nav.about': 'Sobre mí', 'nav.projects': 'Proyectos', 'nav.experience': 'Experiencia', 'nav.skills': 'Skills', 'nav.contact': 'Contacto', 'nav.search': 'Buscar',
+      'hero.status': 'Abierto a oportunidades laborales', 'hero.hello': 'Hola, soy Osiris.',
+      'hero.lead': 'Casi 4 años desarrollando software para clientes de EE.UU.: aplicaciones web, APIs REST, integración con bases de datos y servicios externos, y automatización de procesos.',
+      'hero.cv': 'Descargar CV', 'hero.work': 'Ver mi trabajo',
+      'about.title': 'Sobre mí', 'about.role': 'Software Developer · Tecnólogo en Informática', 'about.local': 'Hora local', 'about.location': 'Maldonado, Uruguay · UTC−3', 'about.now': 'Ahora mismo',
+      'projects.title': 'Proyectos', 'projects.nda': 'La mayor parte de mi trabajo profesional lo desarrollé para clientes de Tata Consultancy Services y Hood River Consulting, bajo acuerdos de confidencialidad, por eso ese código no es público. En la sección de experiencia resumo lo que construí, y con gusto lo cuento en detalle en una entrevista.', 'p.problem': 'Problema', 'p.solution': 'Solución', 'p.result': 'Resultado', 'p.demo': 'Ver demo', 'p.code': 'Código', 'p.nopreview': 'captura pendiente',
+      'exp.title': 'Experiencia y formación', 'exp.cv': 'CV completo (PDF)', 'exp.certs': 'Certificaciones',
+      'skills.title': 'Skills',
+      'contact.title': '¿Trabajamos <em>juntos?</em>',
+      'contact.sub': 'Estoy buscando mi próximo rol, remoto o en Uruguay. Si tenés una posición que encaje, escribime: respondo rápido.',
+      'contact.copy': 'copiar', 'copied': 'Email copiado ✓', 'nocv': 'Todavía no hay CV cargado',
+      'footer.built': 'Hecho a mano · HTML, CSS y JS',
+      'cmd.placeholder': 'Escribí un comando o buscá…', 'cmd.empty': 'Sin resultados',
+      'cmd.go': 'Ir a', 'cmd.theme': 'Cambiar tema claro/oscuro', 'cmd.lang': 'Switch to English', 'cmd.email': 'Copiar email', 'cmd.cv': 'Descargar CV', 'cmd.github': 'Abrir GitHub', 'cmd.linkedin': 'Abrir LinkedIn',
+    },
+    en: {
+      'nav.about': 'About', 'nav.projects': 'Projects', 'nav.experience': 'Experience', 'nav.skills': 'Skills', 'nav.contact': 'Contact', 'nav.search': 'Search',
+      'hero.status': 'Open to job opportunities', 'hero.hello': 'Hi, I\'m Osiris.',
+      'hero.lead': 'Almost 4 years building software for U.S. clients: web applications, REST APIs, database and external service integrations, and process automation.',
+      'hero.cv': 'Download CV', 'hero.work': 'See my work',
+      'about.title': 'About me', 'about.role': 'Software Developer · IT Technologist', 'about.local': 'Local time', 'about.location': 'Maldonado, Uruguay · UTC−3', 'about.now': 'Right now',
+      'projects.title': 'Projects', 'projects.nda': 'Most of my professional work was built for clients of Tata Consultancy Services and Hood River Consulting under confidentiality agreements, so that code isn\'t public. The experience section summarizes what I built, and I\'m happy to walk through it in detail in an interview.', 'p.problem': 'Problem', 'p.solution': 'Solution', 'p.result': 'Result', 'p.demo': 'Live demo', 'p.code': 'Code', 'p.nopreview': 'screenshot pending',
+      'exp.title': 'Experience & education', 'exp.cv': 'Full résumé (PDF, Spanish)', 'exp.certs': 'Certifications',
+      'skills.title': 'Skills',
+      'contact.title': 'Let\'s work <em>together.</em>',
+      'contact.sub': 'I\'m looking for my next role, remote or in Uruguay. If you have a position that fits, reach out — I reply fast.',
+      'contact.copy': 'copy', 'copied': 'Email copied ✓', 'nocv': 'No résumé uploaded yet',
+      'footer.built': 'Handcrafted · HTML, CSS & JS',
+      'cmd.placeholder': 'Type a command or search…', 'cmd.empty': 'No results',
+      'cmd.go': 'Go to', 'cmd.theme': 'Toggle light/dark theme', 'cmd.lang': 'Cambiar a Español', 'cmd.email': 'Copy email', 'cmd.cv': 'Download CV', 'cmd.github': 'Open GitHub', 'cmd.linkedin': 'Open LinkedIn',
+    },
+  };
 
-    document.addEventListener('click', e => {
-      if (!e.target.closest('#lang-dropdown')) {
-        document.getElementById('lang-menu').classList.remove('open');
-      }
+  /* ===================================================================== */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let lang = localStorage.getItem('lang') || (navigator.language.startsWith('es') ? 'es' : 'en');
+  const t = k => UI[lang][k] ?? k;
+  const todo = o => (o && o.todo ? ' todo' : '');
+
+  const ICONS = {
+    github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>',
+    email: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  };
+
+  function render() {
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+    $$('[data-i18n-html]').forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+    $$('[data-c]').forEach(el => el.textContent = CONTENT[el.dataset.c]);
+    $('#lang-btn').textContent = lang === 'es' ? 'EN' : 'ES';
+    $('#year').textContent = new Date().getFullYear();
+
+    // Redes
+    const s = CONTENT.socials;
+    const links = [
+      s.github && `<a href="${esc(s.github)}" target="_blank" rel="noopener" aria-label="GitHub">${ICONS.github}</a>`,
+      s.linkedin && `<a href="${esc(s.linkedin)}" target="_blank" rel="noopener" aria-label="LinkedIn">${ICONS.linkedin}</a>`,
+      `<a href="mailto:${esc(CONTENT.email)}" aria-label="Email">${ICONS.email}</a>`,
+    ].filter(Boolean).join('');
+    $$('[data-socials]').forEach(el => el.innerHTML = links);
+
+    // CV
+    const cv = CONTENT.cv[lang] || CONTENT.cv.es || CONTENT.cv.en;
+    ['#cv-btn', '#cv-btn-2'].forEach(id => { $(id).href = cv || '#'; $(id).dataset.empty = cv ? '' : '1'; });
+
+    // Foto
+    if (CONTENT.photo) $('#avatar').outerHTML = `<img class="avatar" id="avatar" src="${esc(CONTENT.photo)}" alt="${esc(CONTENT.name)}">`;
+
+    // Cifras
+    $('#stats').innerHTML = CONTENT.stats.map(x => `<div class="stat"><div class="stat-n">${esc(x.n)}</div><div class="stat-l">${esc(x[lang])}</div></div>`).join('');
+
+    // Bio + ahora
+    $('#bio').innerHTML = CONTENT.bio[lang].map(p => `<p class="${todo(CONTENT.bio).trim()}">${p}</p>`).join('');
+    $('#now').innerHTML = CONTENT.now[lang].map(([i, txt]) => `<li class="${todo(CONTENT.now).trim()}"><span>${i}</span><span>${esc(txt)}</span></li>`).join('');
+
+    // Marquee con todo el stack
+    const all = [...new Set(CONTENT.skills.filter(g => !g.noMarquee).flatMap(g => g.items))];
+    const track = `<div class="marquee-track">${all.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>`;
+    $('#marquee').innerHTML = track + track.replace('class="marquee-track"', 'class="marquee-track" aria-hidden="true"');
+
+    // Proyectos
+    $('#project-list').innerHTML = CONTENT.projects.map(p => `
+      <article class="card project reveal${todo(p)}">
+        <div class="p-media">
+          ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" referrerpolicy="no-referrer">` : `<div class="p-placeholder"><span>${esc(p.imageLabel || t('p.nopreview'))}</span></div>`}
+        </div>
+        <div class="p-body">
+          <div class="p-meta">${esc(p.year)} · ${esc(p.kind[lang])}</div>
+          <h3 class="p-title">${esc(lang === 'en' && p.titleEn ? p.titleEn : p.title)}</h3>
+          <dl class="psr">
+            <div><dt>${t('p.problem')}</dt><dd>${esc(p.problem[lang])}</dd></div>
+            <div><dt>${t('p.solution')}</dt><dd>${esc(p.solution[lang])}</dd></div>
+            <div><dt>${t('p.result')}</dt><dd>${esc(p.result[lang])}</dd></div>
+          </dl>
+          <div class="p-stack">${p.stack.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+          <div class="p-links">
+            ${p.demo ? `<a href="${esc(p.demo)}" target="_blank" rel="noopener">${t('p.demo')} ${ICONS.ext}</a>` : ''}
+            ${p.code ? `<a href="${esc(p.code)}" target="_blank" rel="noopener">${ICONS.github} ${t('p.code')}</a>` : ''}
+          </div>
+        </div>
+      </article>`).join('');
+
+    // Experiencia
+    $('#timeline').innerHTML = CONTENT.experience.map(e => `
+      <div class="tl-item reveal${e.desc[lang].length ? '' : ' edu'}">
+        <div class="tl-date">${esc(lang === 'es' ? e.date : e.dateEn)}</div>
+        <div class="card${todo(e)}">
+          <div class="tl-role">${esc(e.role[lang])}</div>
+          <div class="tl-org">${esc(lang === 'en' && e.orgEn ? e.orgEn : e.org)}</div>
+          ${e.desc[lang].length ? `<ul class="tl-list">${e.desc[lang].map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+          ${e.stack.length ? `<div class="p-stack">${e.stack.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>`).join('');
+
+    // Certificaciones
+    $('#certs').innerHTML = CONTENT.certs.map(c => `
+      <div class="card reveal"><div class="cert-name">${esc(c.name)}</div><div class="cert-org">${esc(c.org)} · ${esc(c.date[lang])}</div></div>`).join('');
+
+    // Skills
+    $('#skill-list').innerHTML = CONTENT.skills.map((g, i) => `
+      <div class="card reveal${todo(g)}">
+        <h3><span>0${i + 1}</span>${esc(g.title[lang])}</h3>
+        <div class="chips">${(Array.isArray(g.items) ? g.items : g.items[lang]).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+      </div>`).join('');
+
+    $('#cmdk-input').placeholder = t('cmd.placeholder');
+    observeReveal();
+    bindGlow();
+    startTyping();
+  }
+
+  /* Aparición al hacer scroll */
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: .12 });
+  function observeReveal() { $$('.reveal:not(.in)').forEach(el => io.observe(el)); }
+
+  /* Brillo que sigue al cursor en las tarjetas */
+  function bindGlow() {
+    $$('.card').forEach(c => c.onpointermove = e => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
+  }
 
-    // update cycling to use phrase arrays
-    (function() {
-      let idx = 0;
-      function tick() {
-        cyclingEl.classList.add('out');
-        setTimeout(() => {
-          idx = (idx + 1) % cyclingPhrasesES.length;
-          cyclingIdx = idx;
-          const phrases = currentLang === 'es' ? cyclingPhrasesES : cyclingPhrasesEN;
-          cyclingEl.textContent = phrases[idx];
-          cyclingEl.classList.remove('out');
-          setTimeout(tick, 3200);
-        }, 280);
-      }
-      setTimeout(tick, 3200);
+  /* Texto que se escribe solo */
+  let typingTimer;
+  function startTyping() {
+    clearTimeout(typingTimer);
+    const el = $('#typed'), words = CONTENT.roles[lang];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = words[0]; return; }
+    let w = 0, i = 0, del = false;
+    (function tick() {
+      const word = words[w];
+      i += del ? -1 : 1;
+      el.textContent = word.slice(0, i);
+      let d = del ? 35 : 70;
+      if (!del && i === word.length) { del = true; d = 1800; }
+      else if (del && i === 0) { del = false; w = (w + 1) % words.length; d = 300; }
+      typingTimer = setTimeout(tick, d);
     })();
+  }
+
+  /* Reloj local */
+  function tickClock() {
+    $('#clock').textContent = new Intl.DateTimeFormat('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: CONTENT.timezone }).format(new Date());
+  }
+  tickClock(); setInterval(tickClock, 10000);
+
+  /* Toast */
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  /* Acciones */
+  function toggleTheme() {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  }
+  function toggleLang() { lang = lang === 'es' ? 'en' : 'es'; localStorage.setItem('lang', lang); render(); }
+  async function copyEmail() {
+    try { await navigator.clipboard.writeText(CONTENT.email); toast(t('copied')); }
+    catch { location.href = 'mailto:' + CONTENT.email; }
+  }
+  function downloadCV() {
+    const a = $('#cv-btn');
+    if (a.dataset.empty) return toast(t('nocv'));
+    a.click();
+  }
+
+  $('#theme-btn').onclick = toggleTheme;
+  $('#lang-btn').onclick = toggleLang;
+  $('#email-copy').onclick = copyEmail;
+  $('#menu-btn').onclick = () => $('#nav-links').classList.toggle('open');
+  $$('#nav-links a').forEach(a => a.addEventListener('click', () => $('#nav-links').classList.remove('open')));
+  ['#cv-btn', '#cv-btn-2'].forEach(id => $(id).addEventListener('click', e => {
+    if (e.currentTarget.dataset.empty) { e.preventDefault(); toast(t('nocv')); }
+  }));
+
+  /* Link activo en la nav según la sección visible */
+  const navIO = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) $$('#nav-links a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('main section').forEach(s => navIO.observe(s));
+
+  /* ── Paleta de comandos (Ctrl/⌘ + K) ── */
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  $('#cmdk-kbd').textContent = isMac ? '⌘K' : 'Ctrl K';
+  const overlay = $('#cmdk-overlay'), input = $('#cmdk-input'), list = $('#cmdk-list');
+  let sel = 0, items = [];
+
+  function commands() {
+    const go = id => () => document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    const c = [
+      ...['about', 'projects', 'experience', 'skills', 'contact'].map(id => ({ label: `${t('cmd.go')}: ${t('nav.' + id)}`, hint: '#' + id, run: go(id) })),
+      { label: t('cmd.email'), hint: CONTENT.email, run: copyEmail },
+      { label: t('cmd.cv'), hint: 'PDF', run: downloadCV },
+      { label: t('cmd.theme'), hint: 'T', run: toggleTheme },
+      { label: t('cmd.lang'), hint: 'L', run: toggleLang },
+    ];
+    if (CONTENT.socials.github) c.push({ label: t('cmd.github'), hint: '↗', run: () => open(CONTENT.socials.github, '_blank') });
+    if (CONTENT.socials.linkedin) c.push({ label: t('cmd.linkedin'), hint: '↗', run: () => open(CONTENT.socials.linkedin, '_blank') });
+    CONTENT.projects.forEach(p => p.demo && c.push({ label: p.title, hint: '↗', run: () => open(p.demo, '_blank') }));
+    return c;
+  }
+  function drawList() {
+    const q = input.value.toLowerCase().trim();
+    items = commands().filter(c => c.label.toLowerCase().includes(q));
+    sel = Math.min(sel, Math.max(items.length - 1, 0));
+    list.innerHTML = items.length
+      ? items.map((c, i) => `<li class="${i === sel ? 'sel' : ''}" data-i="${i}"><span>${esc(c.label)}</span><small>${esc(c.hint)}</small></li>`).join('')
+      : `<div class="empty">${t('cmd.empty')}</div>`;
+    list.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
+  }
+  function openCmd() { overlay.classList.add('open'); input.value = ''; sel = 0; drawList(); setTimeout(() => input.focus(), 10); }
+  function closeCmd() { overlay.classList.remove('open'); }
+  function runSel(i = sel) { const c = items[i]; if (c) { closeCmd(); c.run(); } }
+
+  $('#cmdk-btn').onclick = openCmd;
+  overlay.onclick = e => { if (e.target === overlay) closeCmd(); };
+  input.oninput = () => { sel = 0; drawList(); };
+  list.onclick = e => { const li = e.target.closest('li'); if (li) runSel(+li.dataset.i); };
+  list.onmousemove = e => { const li = e.target.closest('li'); if (li && +li.dataset.i !== sel) { sel = +li.dataset.i; drawList(); } };
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); overlay.classList.contains('open') ? closeCmd() : openCmd(); return; }
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'Escape') closeCmd();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(items.length, 1); drawList(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + items.length) % Math.max(items.length, 1); drawList(); }
+    else if (e.key === 'Enter') { e.preventDefault(); runSel(); }
+  });
+
+  render();
   </script>
 </body>
 </html>
